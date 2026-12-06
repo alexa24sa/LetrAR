@@ -6,7 +6,7 @@ Esta guía explica, paso a paso, cómo usar cada función de la app. LetrAR est�
 
 ## Antes de empezar
 
-1. Instala `LetrAR.apk` en un teléfono Android 10 o superior (ver [README](../README.md#cómo-compilar-el-apk)).
+1. Instala `LetrAR.apk` en un teléfono Android 10 o superior. Los pasos detallados, qué cartillas trae cada hoja y un guion para la demostración están en [PRUEBA_EN_CELULAR.md](PRUEBA_EN_CELULAR.md).
 2. Imprime las hojas de `Cartillas_Imprimibles/` **al 100 % de escala** (cada cartilla mide 9 × 12 cm). Recórtalas.
 3. Sube el volumen: la app habla todo el tiempo.
 4. La primera vez, acepta el permiso de **cámara**.

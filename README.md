@@ -4,6 +4,7 @@ Aplicación de realidad aumentada para Android que ayuda a jóvenes y adultos a 
 
 Equipo: Bautista Coello Alexandra, Flores Cedillo Rubén Antonio, Mánica Quintero Marco Antonio.
 
+> - **Cómo instalarla en el celular, imprimir las cartillas y demostrarla en clase:** [Docs/PRUEBA_EN_CELULAR.md](Docs/PRUEBA_EN_CELULAR.md)
 > - **Cómo usar la app paso a paso, con imágenes:** [Docs/GUIA_DE_USO.md](Docs/GUIA_DE_USO.md)
 > - **Explicación para la exposición** (problemática, assets, demostración y qué hace cada script): [GUIA_PRESENTACION.md](GUIA_PRESENTACION.md)
 
@@ -101,7 +102,7 @@ Para que Hub use esa copia: **Installs → Locate** y elige `C:\Unity_LetrAR\600
 
 1. Menú **LetrAR → Construir escena**: crea `Assets/LetrAR/Scenes/LetrAR.unity` y configura IL2CPP, ARM64 y API mínima 29.
 2. Menú **LetrAR → Compilar APK**: genera `Compilados/LetrAR.apk`.
-3. Pasa el APK al teléfono (cable USB o Drive) e instálalo, permitiendo "instalar apps de origen desconocido".
+3. Pasa el APK al teléfono e instálalo: ver [Docs/PRUEBA_EN_CELULAR.md](Docs/PRUEBA_EN_CELULAR.md).
 
 Desde la línea de comandos (con la copia que tiene Android):
 
