@@ -65,21 +65,29 @@ namespace LetrAR.Editor
             var mundo = Panel(raiz, "PanelMundo", false);
             var juego = Panel(raiz, "PanelJuego", true);
             var progreso = Panel(raiz, "PanelProgreso", true);
+            var lector = Panel(raiz, "PanelLector", false);
 
-            Boton(inicio, "cartillas", new Vector2(0.5f, 0.78f), new Vector2(560, 440), b => UnityEventTools.AddIntPersistentListener(b.onClick, app.IrA, (int)Pantalla.Cartillas));
-            Boton(inicio, "mundo", new Vector2(0.5f, 0.52f), new Vector2(560, 440), b => UnityEventTools.AddIntPersistentListener(b.onClick, app.IrA, (int)Pantalla.Mundo));
-            Boton(inicio, "juego", new Vector2(0.5f, 0.26f), new Vector2(560, 440), b => UnityEventTools.AddIntPersistentListener(b.onClick, app.IrA, (int)Pantalla.Juego));
+            // Inicio: cuatro botones grandes en cuadrícula de 2 × 2.
+            var grande = new Vector2(440, 440);
+            Boton(inicio, "cartillas", new Vector2(0.28f, 0.70f), grande, b => UnityEventTools.AddIntPersistentListener(b.onClick, app.IrA, (int)Pantalla.Cartillas));
+            Boton(inicio, "mundo", new Vector2(0.72f, 0.70f), grande, b => UnityEventTools.AddIntPersistentListener(b.onClick, app.IrA, (int)Pantalla.Mundo));
+            Boton(inicio, "juego", new Vector2(0.28f, 0.40f), grande, b => UnityEventTools.AddIntPersistentListener(b.onClick, app.IrA, (int)Pantalla.Juego));
+            Boton(inicio, "lector", new Vector2(0.72f, 0.40f), grande, b => UnityEventTools.AddIntPersistentListener(b.onClick, app.IrA, (int)Pantalla.Lector));
             Boton(inicio, "progreso", new Vector2(0.2f, 0.07f), new Vector2(220, 220), b => UnityEventTools.AddIntPersistentListener(b.onClick, app.IrA, (int)Pantalla.Progreso));
             Boton(inicio, "voz", new Vector2(0.8f, 0.07f), new Vector2(220, 220), b => UnityEventTools.AddPersistentListener(b.onClick, app.RepetirVoz));
 
-            foreach (var p in new[] { cartillas, mundo, juego, progreso })
+            foreach (var p in new[] { cartillas, mundo, juego, progreso, lector })
             {
                 Boton(p, "regresar", new Vector2(0.13f, 0.93f), new Vector2(200, 200), b => UnityEventTools.AddIntPersistentListener(b.onClick, app.IrA, (int)Pantalla.Inicio));
                 Boton(p, "voz", new Vector2(0.87f, 0.93f), new Vector2(200, 200), b => UnityEventTools.AddPersistentListener(b.onClick, app.RepetirVoz));
             }
             Boton(mundo, "capturar", new Vector2(0.5f, 0.1f), new Vector2(260, 260), null).name = "BotonCapturar";
+            Boton(lector, "capturar", new Vector2(0.5f, 0.1f), new Vector2(260, 260), null).name = "BotonCapturar";
             juego.gameObject.AddComponent<JuegoSilabas>();
             mundo.gameObject.AddComponent<LeeTuMundo>();
+            var lee = new SerializedObject(lector.gameObject.AddComponent<LeeTuMundo>());
+            lee.FindProperty("soloLeer").boolValue = true;
+            lee.ApplyModifiedPropertiesWithoutUndo();
 
             var textoProg = new GameObject("Silabas", typeof(Text)).GetComponent<Text>();
             textoProg.transform.SetParent(progreso, false);
@@ -99,6 +107,7 @@ namespace LetrAR.Editor
             so.FindProperty("panelMundo").objectReferenceValue = mundo.gameObject;
             so.FindProperty("panelJuego").objectReferenceValue = juego.gameObject;
             so.FindProperty("panelProgreso").objectReferenceValue = progreso.gameObject;
+            so.FindProperty("panelLector").objectReferenceValue = lector.gameObject;
             so.FindProperty("textoProgreso").objectReferenceValue = textoProg;
             so.ApplyModifiedPropertiesWithoutUndo();
 

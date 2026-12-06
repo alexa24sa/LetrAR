@@ -14,11 +14,11 @@ Equipo: Bautista Coello Alexandra, Flores Cedillo Rubén Antonio, Mánica Quinte
 |---|---|---|---|
 | <img src="Docs/capturas/01_inicio.png" width="190"> | <img src="Docs/capturas/02_cartilla.png" width="190"> | <img src="Docs/capturas/03_palabra.png" width="190"> | <img src="Docs/capturas/05_mundo_silabas.png" width="190"> |
 
-| Reto en Lee tu mundo | Juego: escucha y toca | Juego: arma la palabra | Progreso |
+| Reto en Lee tu mundo | Modo lector (camión) | Juego: escucha y toca | Juego: arma la palabra |
 |---|---|---|---|
-| <img src="Docs/capturas/06_mundo_reto.png" width="190"> | <img src="Docs/capturas/07_juego.png" width="190"> | <img src="Docs/capturas/10_armar_palabra_avance.png" width="190"> | <img src="Docs/capturas/11_progreso.png" width="190"> |
+| <img src="Docs/capturas/06_mundo_reto.png" width="190"> | <img src="Docs/capturas/13_lector_leido.png" width="190"> | <img src="Docs/capturas/07_juego.png" width="190"> | <img src="Docs/capturas/10_armar_palabra_avance.png" width="190"> |
 
-Capturas tomadas ejecutando la app en el editor de Unity. La vista de la cámara (mesa con cartillas y letrero) es una escena 3D de prueba porque en la computadora no hay cámara de teléfono; lo que la app dibuja encima es el resultado real del código. Se regeneran con el menú **LetrAR → Tomar capturas para la guía**.
+Capturas tomadas ejecutando la app en el editor de Unity. La vista de la cámara (mesa con cartillas y letreros) es una escena 3D de prueba porque en la computadora no hay cámara de teléfono; lo que la app dibuja encima es el resultado real del código. Se regeneran con el menú **LetrAR → Tomar capturas para la guía**.
 
 ## Contenido
 
@@ -41,6 +41,7 @@ La interfaz casi no usa texto: botones grandes con íconos y una voz en español
 |---|---|
 | **Módulo 1: Cartillas** | Apuntas la cámara a una cartilla impresa (MA, PA, SA…). Aparece encima una figura en 3D y la voz dice la sílaba con un ejemplo: "ma… de mano". Si pones varias cartillas juntas, de izquierda a derecha, la app arma la palabra: MA + SA → "ma… sa… masa". |
 | **Módulo 2: Lee tu mundo** | Apuntas a cualquier texto real (un letrero, una caja, un cartel) y tocas el botón de capturar. La app reconoce las palabras (sin internet), las separa en sílabas y te deja tocar cada sílaba para escucharla. |
+| **Modo lector** | Para usarse en la calle: apuntas a un letrero, el frente de un camión o una etiqueta, tocas el botón rojo y la app **lee en voz alta todo el texto, incluidos los números** ("Aquí dice: ruta 57 indios verdes"). No enseña ni pone retos; solo lee. |
 | **Módulo 3: Juego** | "Escucha y toca": la voz dice una sílaba y eliges la correcta entre varias. Cada tercera ronda es "Arma la palabra": arrastras las sílabas en orden para formar la palabra que escuchaste. |
 | **Progreso** | Cuenta las sílabas y palabras aprendidas y da insignias. El botón del trofeo dice tu avance en voz alta. Se guarda en el teléfono y se conserva al cerrar la app. |
 | **Botón de bocina** | Repite la última instrucción. |
@@ -50,6 +51,7 @@ La interfaz casi no usa texto: botones grandes con íconos y una voz en español
 - **Realidad aumentada con Vuforia.** En lugar de una base de datos descargada del portal de Vuforia (como en la práctica de la carta con la esfera), las cartillas se registran como *Image Targets* desde código al iniciar la app (`ObserverFactory.CreateImageTarget`). Cada cartilla mide 9 cm de ancho y se pueden rastrear hasta 4 al mismo tiempo.
 - **Armado de palabras.** `GestorCartillas` ordena las cartillas visibles por su posición en la pantalla (de izquierda a derecha), junta sus sílabas y busca si forman una palabra del catálogo.
 - **Reconocimiento de texto (OCR).** Usa Google ML Kit Text Recognition, empaquetado dentro del APK, así que funciona sin internet. Se llama desde Unity por medio de un plugin de Android (`Assets/Plugins/Android/LetrAROcr.androidlib`).
+- **Modo lector.** Usa el mismo reconocimiento de texto, pero conserva letras **y números**, ordena las palabras en orden de lectura (renglón por renglón, de izquierda a derecha) y las lee todas en voz alta, sin dividirlas en sílabas.
 - **Separación en sílabas.** `Silabificador` aplica las reglas del español: grupos consonánticos inseparables (pr, bl, tr…), dígrafos (ch, ll, rr), diptongos y hiatos. Tiene 42 pruebas automáticas.
 - **Voz.** Usa el Text-to-Speech de Android en español de México.
 - **Progreso.** Se guarda en un archivo dentro del almacenamiento de la app.
@@ -166,9 +168,10 @@ GUIA_PRESENTACION.md    Guía para la exposición
 | Módulo 1: cartillas AR (Vuforia) con voz y armado de palabras | Hecho, falta probar en teléfono |
 | Módulo 2: Lee tu mundo (OCR sin internet; sin AR usa la cámara normal) | Hecho, falta probar en teléfono |
 | Módulo 3: escucha y toca la sílaba + arma la palabra arrastrando | Hecho, falta probar en teléfono |
+| Modo lector (lee letreros con números, para la calle) | Hecho, falta probar en teléfono |
 | Silabificador del español + pruebas | Hecho (42 pruebas pasan) |
 | Progreso (sílabas, palabras, insignias) guardado en el teléfono | Hecho |
-| APK de Android (59.6 MB, ARM64) | Compilado (no se sube al repositorio) |
+| APK de Android (62.5 MB, ARM64) | Compilado (no se sube al repositorio) |
 | Trazar la letra con el dedo | Pendiente |
 | Modelos 3D reales | Pendiente (por ahora figuras simples) |
 

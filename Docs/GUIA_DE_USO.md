@@ -2,7 +2,7 @@
 
 Esta guía explica, paso a paso, cómo usar cada función de la app. LetrAR está pensada para personas que todavía no leen: casi no tiene texto, todo se maneja con íconos grandes y una voz que da las instrucciones.
 
-> **Sobre las imágenes:** las capturas se tomaron ejecutando la app en el editor de Unity (`LetrAR → Tomar capturas para la guía`). Como en la computadora no hay cámara de teléfono, lo que "ve la cámara" (la mesa con cartillas y el letrero de la farmacia) es una escena 3D de prueba. Todo lo que dibuja la app encima (figuras, sílabas de colores, botones, juego y progreso) es el resultado real del código. En el teléfono, el fondo es la imagen de la cámara.
+> **Sobre las imágenes:** las capturas se tomaron ejecutando la app en el editor de Unity (`LetrAR → Tomar capturas para la guía`). Como en la computadora no hay cámara de teléfono, lo que "ve la cámara" (la mesa con cartillas, el letrero de la farmacia y el del camión) es una escena 3D de prueba. Todo lo que dibuja la app encima (figuras, sílabas de colores, botones, juego y progreso) es el resultado real del código. En el teléfono, el fondo es la imagen de la cámara.
 
 ## Antes de empezar
 
@@ -19,21 +19,22 @@ Esta guía explica, paso a paso, cómo usar cada función de la app. LetrAR est�
 | Tarjetas azul y amarilla | Cartillas | Abre el módulo 1 (cartillas con realidad aumentada). |
 | Cámara roja | Lee tu mundo | Abre el módulo 2 (leer letreros y etiquetas reales). |
 | Estrella verde | Juego | Abre el módulo 3 (juegos de sílabas). |
+| Letrero morado que habla | Modo lector | Lee en voz alta cualquier letrero, camión o etiqueta, con números (para usarse en la calle). |
 | Trofeo | Progreso | Muestra y dice en voz alta lo que llevas aprendido. |
 | Bocina azul | Repetir | Repite la última instrucción de la voz. Está en todas las pantallas. |
 | Flecha | Regresar | Vuelve a la pantalla de inicio. |
-| Círculo rojo | Capturar | Solo en "Lee tu mundo": toma la foto para leer el texto. |
+| Círculo rojo | Capturar | En "Lee tu mundo" y en el modo lector: toma la foto para leer el texto. |
 | Palomita verde / "otra vez" | Resultado | Aparecen al responder: bien, o inténtalo otra vez. |
 
 ## 1. Pantalla de inicio
 
 <img src="capturas/01_inicio.png" width="260" alt="Pantalla de inicio">
 
-Al abrir la app, la voz dice: *"Hola. Bienvenido a LetrAR. Toca las tarjetas para ver las cartillas. Toca la cámara para leer lo que te rodea. Toca la estrella para jugar."*
+Al abrir la app, la voz dice: *"Hola. Bienvenido a LetrAR. Toca las tarjetas para ver las cartillas. Toca la cámara para aprender a leer lo que te rodea. Toca la estrella para jugar. Toca el letrero que habla y te leo los letreros de la calle."*
 
 Detrás de los botones se ve lo que está viendo la cámara.
 
-- Toca un botón grande para entrar a un módulo.
+- Toca uno de los cuatro botones grandes: tarjetas (cartillas), cámara (Lee tu mundo), estrella (juego) o letrero que habla (modo lector).
 - Toca el **trofeo** (abajo a la izquierda) para ver tu progreso.
 - Toca la **bocina** (abajo a la derecha) si quieres volver a escuchar la explicación.
 
@@ -96,7 +97,31 @@ Para MAMÁ y PAPÁ usa la cartilla normal y su segunda copia (MA y MA_2, PA y PA
 
 Si no encuentra letras, la voz dice *"No encontré letras. Acércate un poco y vuelve a tocar el botón rojo."*
 
-## 4. Módulo 3: Juego
+## 4. Modo lector: que la app te lea los letreros
+
+Este modo es para usarse **en la calle o en cualquier lugar**: no enseña, solo **lee en voz alta** lo que dice un letrero. Sirve mientras la persona va aprendiendo a leer, por ejemplo para saber a dónde va un camión.
+
+<img src="capturas/12_lector_apuntar.png" width="260" alt="Apuntando la cámara al letrero de un camión"> <img src="capturas/13_lector_leido.png" width="260" alt="El letrero leído, con el número de ruta">
+
+1. En el inicio, toca el **letrero morado que habla**. La voz dice: *"Apunta la cámara a un letrero, a un camión o a una etiqueta, y toca el botón rojo. Yo te digo lo que dice."*
+2. Apunta al letrero (el frente de un camión, una calle, un precio, una etiqueta) y toca el **círculo rojo**.
+3. La voz lee **todo el texto en orden**, renglón por renglón y de izquierda a derecha, **incluidos los números**: *"Aquí dice: ruta 57 indios verdes"*.
+4. Cada palabra queda marcada en amarillo. **Toca una palabra** para que la repita.
+5. Toca la **bocina** para volver a escuchar todo el letrero.
+
+Diferencias con "Lee tu mundo":
+
+| | Lee tu mundo (cámara roja) | Modo lector (letrero morado) |
+|---|---|---|
+| Para qué es | Aprender a leer | Saber qué dice un letrero |
+| Números | Los ignora | Los lee (rutas, precios, horarios) |
+| Sílabas de colores | Sí | No: marca palabras completas |
+| Reto "toca la sílaba" | Sí | No |
+| Guarda progreso | Sí | No |
+
+Consejos para la calle: espera a que el camión esté parado o acercándose despacio, acércate lo más que puedas y mantén el teléfono quieto al tocar el botón. Los letreros luminosos (LED) y de noche se leen peor.
+
+## 5. Módulo 3: Juego
 
 El juego alterna dos retos: dos rondas de **escucha y toca** y luego una de **arma la palabra**.
 
@@ -124,7 +149,7 @@ El juego prefiere las sílabas que ya aprendiste en las cartillas, para reforzar
    - Si está bien, la voz dice *"¡Muy bien! ta… pa… tapa."* y la palabra se guarda.
    - Si está mal, te dice lo que armaste y te pide intentarlo otra vez. Puedes volver a arrastrar las sílabas.
 
-## 5. Progreso
+## 6. Progreso
 
 <img src="capturas/11_progreso.png" width="260" alt="Sílabas aprendidas">
 

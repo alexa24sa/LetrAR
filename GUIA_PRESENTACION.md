@@ -37,9 +37,9 @@ Si el profe pregunta **"¿por qué no bajaron modelos de internet?"**: así no d
 
 ## 3. ¿Qué hace el proyecto?
 
-**LetrAR** es una app de Realidad Aumentada para **Android** con 3 módulos y un sistema de progreso.
+**LetrAR** es una app de Realidad Aumentada para **Android** con 3 módulos de aprendizaje, un **modo lector** para la calle y un sistema de progreso.
 
-**Pantalla de inicio:** tres botones grandes de ícono y una voz que explica qué hace cada uno.
+**Pantalla de inicio:** cuatro botones grandes de ícono y una voz que explica qué hace cada uno.
 
 ### Módulo 1 – Cartillas AR (Vuforia)
 - Apuntas la cámara a una cartilla impresa. **Aparece encima una figura 3D animada** y la voz dice **"ma… de mano"**.
@@ -52,6 +52,12 @@ Si el profe pregunta **"¿por qué no bajaron modelos de internet?"**: así no d
 - La app toma la foto, **reconoce el texto sin internet**, **lo lee en voz alta** y **dibuja cada palabra dividida en sílabas de colores** encima de la foto: **FAR-MA-CIA**.
 - Después pone un **reto**: "Toca la sílaba MA". Si aciertas, aparece una palomita; si no, te dice qué sílaba tocaste.
 - **Modo sin AR:** si el teléfono no puede iniciar Vuforia, el módulo usa la cámara normal y funciona igual.
+
+### Modo lector – para usarse en la calle
+- Botón del **letrero morado que habla**. Apuntas a un letrero, al frente de un camión o a una etiqueta y tocas el botón rojo.
+- La app **lee en voz alta todo el texto, incluidos los números**, en orden de lectura: "Aquí dice: ruta 57 indios verdes". No divide en sílabas ni pone retos: solo lee.
+- Sirve para que la persona se mueva sola **mientras aprende**: saber a dónde va un camión, qué dice una calle o cuánto cuesta algo.
+- A diferencia de "Lee tu mundo", no ignora los números (que son lo más importante en una ruta o un precio) y no guarda progreso.
 
 ### Módulo 3 – Práctica y juego
 - **Escucha y toca:** la voz dice una sílaba y hay que tocarla entre tres opciones.
@@ -75,8 +81,9 @@ Si el profe pregunta **"¿por qué no bajaron modelos de internet?"**: así no d
    1. Regresa con la flecha y toca la cámara.
    2. Apunta a un letrero preparado, por ejemplo una hoja que diga **FARMACIA** en letra grande, y toca el botón rojo.
    3. Muestra las sílabas de colores y resuelve el reto.
-4. **Juego:** toca la estrella, resuelve una ronda de "escucha y toca" y una de "arma la palabra".
-5. **Progreso:** toca el trofeo; dice cuántas sílabas, palabras y medallas llevas.
+4. **Modo lector:** regresa, toca el letrero morado y apunta a una hoja que diga **RUTA 57 INDIOS VERDES**. La voz lo lee completo, con el número. Explica que esto es para usarlo en la calle.
+5. **Juego:** toca la estrella, resuelve una ronda de "escucha y toca" y una de "arma la palabra".
+6. **Progreso:** toca el trofeo; dice cuántas sílabas, palabras y medallas llevas.
 
 **Para que la demo salga bien:**
 - Imprime las cartillas **al 100 %**, sin "ajustar a la página".
@@ -123,7 +130,7 @@ VuforiaBehaviour.Instance.ObserverFactory.CreateImageTarget(imagen, 0.09f, nombr
 | `Runtime/Voz.cs` | Habla usando el TextToSpeech de Android desde C# con `AndroidJavaObject`, en español de México y un poco más lento para que se entienda bien. |
 | `Runtime/GestorCartillas.cs` | **Módulo 1.** Crea los targets de Vuforia. Cuando una tarjeta se detecta (evento `OnTargetStatusChanged`), muestra su figura, dice la sílaba y la registra en el progreso. Cada 0.3 s revisa qué tarjetas se ven, **las ordena por su posición horizontal en la pantalla** (`WorldToViewportPoint(...).x`) y consulta el catálogo para ver si forman una palabra. |
 | `Runtime/ContenidoCartilla.cs` | Construye la figura 3D de cada cartilla con primitivas, la hace girar y pone la sílaba flotando, siempre mirando a la cámara. |
-| `Runtime/LeeTuMundo.cs` | **Módulo 2.** Toma la foto de pantalla (`ScreenCapture`), la envía al plugin de ML Kit y recibe las palabras con su posición (en JSON). Convierte esas posiciones a coordenadas de la interfaz y dibuja botones de colores con cada sílaba. También maneja el reto y el modo sin AR (`WebCamTexture`). |
+| `Runtime/LeeTuMundo.cs` | **Módulo 2** y **modo lector**. Toma la foto de pantalla (`ScreenCapture`), la envía al plugin de ML Kit y recibe las palabras con su posición (en JSON). Convierte esas posiciones a coordenadas de la interfaz y dibuja botones de colores con cada sílaba. También maneja el reto y el modo sin AR (`WebCamTexture`). En el modo lector (`soloLeer`) conserva letras y números, ordena las palabras renglón por renglón y de izquierda a derecha, y las lee todas sin sílabas ni reto. |
 | `Plugins/Android/LetrAROcr.androidlib/OcrLetrAR.java` | Plugin de Android que llama a ML Kit y regresa el resultado a C# por medio de una interfaz (`AndroidJavaProxy`). |
 | `Runtime/JuegoSilabas.cs` | **Módulo 3**, juego "escucha y toca". Elige de preferencia sílabas que ya aprendiste, para reforzarlas. |
 | `Runtime/ArmarPalabra.cs` | **Módulo 3**, juego "arma la palabra". Las fichas se arrastran con `IBeginDragHandler`, `IDragHandler` e `IEndDragHandler` y se acomodan en el espacio más cercano. |

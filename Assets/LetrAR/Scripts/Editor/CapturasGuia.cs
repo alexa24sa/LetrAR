@@ -38,11 +38,26 @@ namespace LetrAR.Editor
             EditorApplication.delayCall += () =>
             {
                 PrepararVentanaGame();
+                SessionState.SetBool(Clave + "_fondo", PlayerSettings.runInBackground);
+                PlayerSettings.runInBackground = true;
+                RetrasarVuforia(true);
                 SessionState.SetBool(Clave, true);
                 EditorApplication.isPlaying = true;
             };
         }
 
+
+        /// <summary>
+        /// Activa o quita la inicialización retrasada de Vuforia en su configuración. Durante las capturas no
+        /// se inicia Vuforia (no hay cámara de teléfono y la webcam de la PC tapaba la escena simulada).
+        /// </summary>
+        static void RetrasarVuforia(bool retrasar)
+        {
+            var config = new SerializedObject(VuforiaConfiguration.Instance);
+            config.FindProperty("vuforia.delayedInitialization").boolValue = retrasar;
+            config.ApplyModifiedPropertiesWithoutUndo();
+            AssetDatabase.SaveAssets();
+        }
         static void PrepararVentanaGame()
         {
             var tipo = Type.GetType("UnityEditor.GameView,UnityEditor");
@@ -60,6 +75,8 @@ namespace LetrAR.Editor
             else if (estado == PlayModeStateChange.EnteredEditMode)
             {
                 SessionState.EraseBool(Clave);
+                PlayerSettings.runInBackground = SessionState.GetBool(Clave + "_fondo", false);
+                RetrasarVuforia(false);
                 if (Environment.GetCommandLineArgs().Contains("-salirAlTerminar")) EditorApplication.Exit(0);
             }
         }
@@ -82,7 +99,7 @@ namespace LetrAR.Editor
         {
             Directory.CreateDirectory(Carpeta);
             cam = Camera.main;
-            if (VuforiaBehaviour.Instance != null) VuforiaBehaviour.Instance.enabled = false;
+            // Vuforia no se inicia durante las capturas (ver RetrasarVuforia): apagarlo con la webcam activa congela el editor.
             var app = AppLetrAR.Instancia;
 
             // Respaldo del progreso del editor: se restaura al final.
@@ -134,6 +151,16 @@ namespace LetrAR.Editor
             botonReto?.onClick.Invoke();
             yield return new WaitForSeconds(0.3f);
             yield return Foto("06_mundo_reto");
+
+            // 4b. Modo lector: letrero de ruta de un camión (con número).
+            Object.Destroy(letrero);
+            app.Ir(Pantalla.Lector);
+            CrearLetrero(true);
+            yield return new WaitForSeconds(0.5f);
+            yield return Foto("12_lector_apuntar");
+            FindAnyObjectByType<LeeTuMundo>().Capturar();
+            yield return new WaitForSeconds(1.2f);
+            yield return Foto("13_lector_leido");
 
             // 5. Juego: escucha y toca.
             Object.Destroy(letrero);
@@ -239,35 +266,45 @@ namespace LetrAR.Editor
         }
 
         /// <summary>Letrero colocado donde el OCR simulado del editor reporta las palabras FARMACIA y abierto.</summary>
-        void CrearLetrero()
+        /// <summary>
+        /// Letrero colocado justo donde el OCR de prueba del editor reporta las palabras
+        /// (LeeTuMundo.LineasDePrueba): farmacia para "Lee tu mundo" o ruta de camión para el modo lector.
+        /// </summary>
+        void CrearLetrero(bool lector = false)
         {
             PonerCamaraFondo();
             float d = 2f;
             int w = Screen.width, h = Screen.height;
-            Vector3 P(float x, float yDesdeArriba) => cam.ScreenToWorldPoint(new Vector3(x, h - yDesdeArriba, d));
+            Vector3 P(float x, float yDesdeArriba) => cam.ScreenToWorldPoint(new Vector3(x * w, h - yDesdeArriba * h, d));
+            var lineas = LeeTuMundo.LineasDePrueba(lector);
 
             letrero = new GameObject("LetreroSimulado");
             var pared = GameObject.CreatePrimitive(PrimitiveType.Quad);
             pared.transform.SetParent(letrero.transform, false);
             pared.transform.position = new Vector3(0, 1.5f, 1.05f);
             pared.transform.localScale = new Vector3(6, 6, 1);
-            pared.GetComponent<Renderer>().sharedMaterial = Mat(new Color(0.86f, 0.84f, 0.78f));
+            pared.GetComponent<Renderer>().sharedMaterial = Mat(lector ? new Color(0.95f, 0.55f, 0.12f) : new Color(0.86f, 0.84f, 0.78f));
 
-            var arriba = P(w / 2f, h / 3f - h / 14f);
-            var abajo = P(w / 2f, h / 2f + h / 16f + h / 14f);
+            var primera = lineas[0]; var ultima = lineas[lineas.Length - 1];
+            var arriba = P(0.5f, primera.y - 1f / 14f);
+            var abajo = P(0.5f, ultima.y + ultima.alto + 1f / 14f);
             var placa = GameObject.CreatePrimitive(PrimitiveType.Quad);
             placa.transform.SetParent(letrero.transform, false);
             placa.transform.position = (arriba + abajo) / 2f + Vector3.forward * 0.02f;
-            float anchoMundo = Vector3.Distance(P(0, 0), P(w, 0));
-            placa.transform.localScale = new Vector3(anchoMundo * 0.86f, arriba.y - abajo.y, 1);
-            placa.GetComponent<Renderer>().sharedMaterial = Mat(new Color(0.05f, 0.5f, 0.3f));
+            float anchoMundo = Vector3.Distance(P(0, 0), P(1, 0));
+            placa.transform.localScale = new Vector3(anchoMundo * 0.9f, arriba.y - abajo.y, 1);
+            placa.GetComponent<Renderer>().sharedMaterial = Mat(lector ? new Color(0.08f, 0.08f, 0.08f) : new Color(0.05f, 0.5f, 0.3f));
 
-            var t1 = ContenidoCartilla.CrearTexto("FARMACIA", letrero.transform, (h / 12f) / h * 2.3f * 0.8f, Color.white);
-            t1.transform.position = P(w / 2f, h / 3f + h / 24f);
-            var t2 = ContenidoCartilla.CrearTexto("abierto", letrero.transform, (h / 16f) / h * 2.3f * 0.8f, new Color(1f, 0.95f, 0.6f));
-            t2.transform.position = P(w / 2f, h / 2f + h / 32f);
-            foreach (var t in new[] { t1, t2 })
+            Color[] colores = lector
+                ? new[] { new Color(1f, 0.7f, 0.1f), new Color(1f, 0.7f, 0.1f) }
+                : new[] { Color.white, new Color(1f, 0.95f, 0.6f) };
+            // Cada palabra justo debajo de la caja que reporta el OCR de prueba.
+            var palabras = LeeTuMundo.PalabrasDePrueba(lector);
+            foreach (var (texto, x, y, ancho, alto) in palabras)
             {
+                int linea = Array.FindIndex(lineas, l => Mathf.Approximately(l.y, y));
+                var t = ContenidoCartilla.CrearTexto(texto, letrero.transform, alto * 2.3f * 0.8f, colores[Mathf.Max(0, linea) % colores.Length]);
+                t.transform.position = P(x + ancho / 2f, y + alto / 2f);
                 t.transform.rotation = Quaternion.identity;
                 foreach (Transform sombra in t.transform) Destroy(sombra.gameObject);
             }

@@ -22,3 +22,9 @@
 /[Mm]emoryCaptures/
 /.utmp/
 /QCAR/
+
+# Archivos temporales que Vuforia genera al compilar (VuforiaLicense.cs lleva la clave)
+/Assets/VuforiaLicense.cs
+/Assets/VuforiaLicense.cs.meta
+/Assets/Resources/alpha.shader
+/Assets/Resources/alpha.shader.meta

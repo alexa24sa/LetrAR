@@ -37,6 +37,16 @@ $pts = @(); for($i=0;$i -lt 10;$i++){ $r = if($i%2 -eq 0){210}else{90}; $a = -[m
 $g.FillPolygon((Pincel 0 140 70), $pts)
 Save-Icono $c "juego"
 
+# Modo lector: letrero que habla (letrero con renglones + ondas de sonido)
+$c = New-Lienzo; $g = $c[1]
+$morado = Pincel 110 50 170
+$g.FillRectangle($morado, 30, 120, 330, 230)
+$g.FillRectangle($morado, 180, 350, 30, 110)
+$g.FillRectangle($blanco, 60, 150, 270, 170)
+$l = Lapiz 110 50 170 26; $g.DrawLine($l, 95, 195, 295, 195); $g.DrawLine($l, 95, 240, 255, 240); $g.DrawLine($l, 95, 285, 215, 285)
+$l = Lapiz 110 50 170 26; $g.DrawArc($l, 330, 165, 80, 140, -60, 120); $g.DrawArc($l, 330, 115, 150, 240, -60, 120)
+Save-Icono $c "lector"
+
 # Regresar: flecha
 $c = New-Lienzo; $g = $c[1]
 $g.FillEllipse((Pincel 60 60 60), 16, 16, 480, 480)

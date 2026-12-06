@@ -14,11 +14,24 @@ namespace LetrAR
     /// Módulo 2 "Lee tu mundo": captura lo que ve la cámara, reconoce el texto sin internet (ML Kit),
     /// lo lee en voz alta, dibuja cada palabra dividida en sílabas de colores encima de la foto y
     /// propone un reto ("toca la sílaba MA"). Si Vuforia no puede iniciar, usa la cámara normal (modo sin AR).
+    ///
+    /// Con soloLeer activado es el "Modo lector" (para la calle): lee en voz alta TODO el texto en orden
+    /// de lectura, incluidos los números (rutas de camión, precios), sin sílabas ni retos.
     /// </summary>
     public class LeeTuMundo : MonoBehaviour
     {
         [Serializable] class PalabraOcr { public string t; public int x, y, w, h; }
         [Serializable] class RespuestaOcr { public PalabraOcr[] palabras; }
+
+        [SerializeField] bool soloLeer;
+
+        /// <summary>
+        /// Texto de prueba que usa el editor en lugar del OCR (en el teléfono se usa ML Kit).
+        /// Cada línea: texto, y desde arriba, alto, x inicial y x final, como fracción de la pantalla.
+        /// </summary>
+        public static (string texto, float y, float alto, float x0, float x1)[] LineasDePrueba(bool modoLector) => modoLector
+            ? new[] { ("RUTA 57", 1f / 3f, 1f / 12f, 1f / 6f, 5f / 6f), ("INDIOS VERDES", 1f / 2f, 1f / 16f, 0.1f, 0.9f) }
+            : new[] { ("FARMACIA", 1f / 3f, 1f / 12f, 1f / 6f, 5f / 6f), ("abierto", 1f / 2f, 1f / 16f, 0.25f, 0.75f) };
 
         static readonly Color[] Colores =
         {
@@ -83,7 +96,7 @@ namespace LetrAR
         void OnEnable()
         {
             LimpiarFoto();
-            if (AppLetrAR.Instancia.SinAR) IniciarCamaraRespaldo();
+            if (AppLetrAR.Instancia != null && AppLetrAR.Instancia.SinAR) IniciarCamaraRespaldo();
             if (camaraRespaldo != null) camaraRespaldo.Play();
         }
 
@@ -130,16 +143,44 @@ namespace LetrAR
             if (ocr == null) { SinTexto(); yield break; }
             ocr.Call("reconocer", captura.EncodeToJPG(90), new Receptor(this));
 #else
-            int w = Screen.width, h = Screen.height;
-            respuestaPendiente = "{\"palabras\":[{\"t\":\"FARMACIA\",\"x\":" + (w / 6) + ",\"y\":" + (h / 3) + ",\"w\":" + (w * 2 / 3) + ",\"h\":" + (h / 12) +
-                                 "},{\"t\":\"abierto\",\"x\":" + (w / 4) + ",\"y\":" + (h / 2) + ",\"w\":" + (w / 2) + ",\"h\":" + (h / 16) + "}]}";
+            respuestaPendiente = JsonDePrueba();
 #endif
+        }
+
+        /// <summary>
+        /// Palabras del texto de prueba con su caja (x, y desde arriba, ancho, alto) como fracción de la
+        /// pantalla: reparte cada línea entre sus palabras según su largo.
+        /// </summary>
+        public static List<(string texto, float x, float y, float ancho, float alto)> PalabrasDePrueba(bool modoLector)
+        {
+            var lista = new List<(string, float, float, float, float)>();
+            foreach (var (texto, y, alto, x0, x1) in LineasDePrueba(modoLector))
+            {
+                var palabras = texto.Split(' ');
+                float total = palabras.Sum(p => p.Length + 1) - 1, x = x0;
+                foreach (var p in palabras)
+                {
+                    float ancho = (x1 - x0) * p.Length / total;
+                    lista.Add((p, x, y, ancho, alto));
+                    x += ancho + (x1 - x0) / total;
+                }
+            }
+            return lista;
+        }
+
+        string JsonDePrueba()
+        {
+            int w = Screen.width, h = Screen.height;
+            var lista = PalabrasDePrueba(soloLeer).Select(p => new PalabraOcr
+                { t = p.texto, x = (int)(p.x * w), y = (int)(p.y * h), w = (int)(p.ancho * w), h = (int)(p.alto * h) });
+            return JsonUtility.ToJson(new RespuestaOcr { palabras = lista.ToArray() });
         }
 
         void MostrarResultado(string json)
         {
             ocupado = false;
             var resp = JsonUtility.FromJson<RespuestaOcr>(json);
+            if (soloLeer) { LeerTodo(resp); return; }
             var palabras = (resp?.palabras ?? Array.Empty<PalabraOcr>())
                 .Select(p => new { p, limpia = SoloLetras(p.t) })
                 .Where(p => p.limpia.Length >= 2)
@@ -163,6 +204,47 @@ namespace LetrAR
 
         void DibujarPalabra(PalabraOcr p, string limpia)
         {
+            var fila = CrearFila(p, limpia);
+            var silabas = Silabificador.Dividir(limpia);
+            for (int i = 0; i < silabas.Count; i++)
+            {
+                string s = silabas[i].ToUpperInvariant();
+                CrearCaja(fila, s, Colores[i % Colores.Length], Color.white).onClick.AddListener(() => TocarSilaba(s, limpia));
+            }
+        }
+
+        /// <summary>
+        /// Modo lector: lee en voz alta todo el texto en orden de lectura (renglón por renglón, de izquierda
+        /// a derecha), con números. Cada palabra queda marcada en amarillo; al tocarla se vuelve a decir.
+        /// </summary>
+        void LeerTodo(RespuestaOcr resp)
+        {
+            var palabras = (resp?.palabras ?? Array.Empty<PalabraOcr>())
+                .Select(p => new { p, limpia = LetrasYNumeros(p.t) })
+                .Where(x => x.limpia.Length > 0)
+                .ToList();
+            if (palabras.Count == 0) { SinTexto(); return; }
+
+            // Mismo renglón si su centro cae en la misma franja (del alto típico de una palabra).
+            float altoTipico = Mathf.Max(1f, palabras.Select(x => (float)x.p.h).OrderBy(a => a).ElementAt(palabras.Count / 2));
+            var ordenadas = palabras
+                .OrderBy(x => Mathf.Round((x.p.y + x.p.h / 2f) / altoTipico))
+                .ThenBy(x => x.p.x)
+                .ToList();
+
+            foreach (var x in ordenadas)
+            {
+                string palabra = x.limpia;
+                var fila = CrearFila(x.p, palabra);
+                CrearCaja(fila, palabra.ToUpperInvariant(), new Color(1f, 0.85f, 0.1f), Color.black)
+                    .onClick.AddListener(() => Voz.Instancia.Decir(palabra.ToLowerInvariant()));
+            }
+            Voz.Instancia.Decir("Aquí dice: " + string.Join(" ", ordenadas.Select(x => x.limpia.ToLowerInvariant())));
+        }
+
+        /// <summary>Fila colocada encima de la palabra en la foto. Entradas: caja del OCR y texto limpio.</summary>
+        RectTransform CrearFila(PalabraOcr p, string limpia)
+        {
             float escala = canvas.scaleFactor;
             var esquina = new Vector2(p.x, Screen.height - p.y - p.h);
             RectTransformUtility.ScreenPointToLocalPointInRectangle(panel, esquina, null, out var local);
@@ -180,24 +262,23 @@ namespace LetrAR
             layout.spacing = 6;
             layout.childForceExpandWidth = true;
             layout.childForceExpandHeight = true;
-            superpuestos.Add(fila);
+            superpuestos.Add(fila.gameObject);
+            return rt;
+        }
 
-            var silabas = Silabificador.Dividir(limpia);
-            var fuente = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            for (int i = 0; i < silabas.Count; i++)
-            {
-                string s = silabas[i].ToUpperInvariant();
-                var go = new GameObject(s, typeof(RectTransform), typeof(Image), typeof(Button));
-                go.transform.SetParent(fila.transform, false);
-                go.GetComponent<Image>().color = Colores[i % Colores.Length];
-                var t = new GameObject("Texto", typeof(RectTransform), typeof(Text)).GetComponent<Text>();
-                t.transform.SetParent(go.transform, false);
-                var trt = t.rectTransform;
-                trt.anchorMin = Vector2.zero; trt.anchorMax = Vector2.one; trt.offsetMin = trt.offsetMax = Vector2.zero;
-                t.font = fuente; t.text = s; t.color = Color.white; t.fontStyle = FontStyle.Bold;
-                t.alignment = TextAnchor.MiddleCenter; t.resizeTextForBestFit = true; t.resizeTextMaxSize = 200; t.resizeTextMinSize = 20;
-                go.GetComponent<Button>().onClick.AddListener(() => TocarSilaba(s, limpia));
-            }
+        static Button CrearCaja(Transform fila, string texto, Color fondo, Color letra)
+        {
+            var go = new GameObject(texto, typeof(RectTransform), typeof(Image), typeof(Button));
+            go.transform.SetParent(fila, false);
+            go.GetComponent<Image>().color = fondo;
+            var t = new GameObject("Texto", typeof(RectTransform), typeof(Text)).GetComponent<Text>();
+            t.transform.SetParent(go.transform, false);
+            var trt = t.rectTransform;
+            trt.anchorMin = Vector2.zero; trt.anchorMax = Vector2.one; trt.offsetMin = trt.offsetMax = Vector2.zero;
+            t.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            t.text = texto; t.color = letra; t.fontStyle = FontStyle.Bold;
+            t.alignment = TextAnchor.MiddleCenter; t.resizeTextForBestFit = true; t.resizeTextMaxSize = 200; t.resizeTextMinSize = 20;
+            return go.GetComponent<Button>();
         }
 
         void TocarSilaba(string silaba, string palabra)
@@ -244,6 +325,14 @@ namespace LetrAR
         {
             var sb = new StringBuilder();
             foreach (char c in s ?? "") if (char.IsLetter(c)) sb.Append(c);
+            return sb.ToString();
+        }
+
+        /// <summary>Quita signos de puntuación pero conserva letras y números (y el $ de los precios).</summary>
+        static string LetrasYNumeros(string s)
+        {
+            var sb = new StringBuilder();
+            foreach (char c in s ?? "") if (char.IsLetterOrDigit(c) || c == '$') sb.Append(c);
             return sb.ToString();
         }
 

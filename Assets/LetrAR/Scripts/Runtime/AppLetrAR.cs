@@ -7,7 +7,7 @@ using Vuforia;
 namespace LetrAR
 {
     /// <summary>Pantallas de la app.</summary>
-    public enum Pantalla { Inicio, Cartillas, Mundo, Juego, Progreso }
+    public enum Pantalla { Inicio, Cartillas, Mundo, Juego, Progreso, Lector }
 
     /// <summary>
     /// Controla la navegación entre pantallas, el progreso guardado y los mensajes de voz de cada pantalla.
@@ -18,13 +18,13 @@ namespace LetrAR
         public Progreso Progreso { get; private set; }
         public Pantalla Actual { get; private set; }
 
-        [SerializeField] GameObject panelInicio, panelCartillas, panelMundo, panelJuego, panelProgreso;
+        [SerializeField] GameObject panelInicio, panelCartillas, panelMundo, panelJuego, panelProgreso, panelLector;
         [SerializeField] Text textoProgreso;
 
         static readonly string[] Bienvenida =
         {
             "Hola. Bienvenido a LetrAR.",
-            "Toca las tarjetas para ver las cartillas. Toca la cámara para leer lo que te rodea. Toca la estrella para jugar."
+            "Toca las tarjetas para ver las cartillas. Toca la cámara para aprender a leer lo que te rodea. Toca la estrella para jugar. Toca el letrero que habla y te leo los letreros de la calle."
         };
 
         void Awake()
@@ -61,12 +61,14 @@ namespace LetrAR
             panelMundo.SetActive(p == Pantalla.Mundo);
             panelJuego.SetActive(p == Pantalla.Juego);
             panelProgreso.SetActive(p == Pantalla.Progreso);
+            if (panelLector != null) panelLector.SetActive(p == Pantalla.Lector);
             switch (p)
             {
                 case Pantalla.Cartillas: Voz.Instancia.Decir("Apunta la cámara a una tarjeta. Pon dos tarjetas juntas para formar una palabra."); break;
                 case Pantalla.Mundo: Voz.Instancia.Decir("Apunta la cámara a un letrero o a una etiqueta, y toca el botón rojo."); break;
                 case Pantalla.Juego: Voz.Instancia.Decir("Escucha y toca la sílaba correcta."); break;
                 case Pantalla.Progreso: AnunciarProgreso(); break;
+                case Pantalla.Lector: Voz.Instancia.Decir("Apunta la cámara a un letrero, a un camión o a una etiqueta, y toca el botón rojo. Yo te digo lo que dice."); break;
             }
         }
 
