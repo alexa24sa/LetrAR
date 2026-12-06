@@ -4,7 +4,20 @@ Aplicación de realidad aumentada para Android que ayuda a jóvenes y adultos a 
 
 Equipo: Bautista Coello Alexandra, Flores Cedillo Rubén Antonio, Mánica Quintero Marco Antonio.
 
-> La explicación para la exposición (problemática, de dónde salieron los assets, demostración y qué hace cada script) está en [GUIA_PRESENTACION.md](GUIA_PRESENTACION.md).
+> - **Cómo usar la app paso a paso, con imágenes:** [Docs/GUIA_DE_USO.md](Docs/GUIA_DE_USO.md)
+> - **Explicación para la exposición** (problemática, assets, demostración y qué hace cada script): [GUIA_PRESENTACION.md](GUIA_PRESENTACION.md)
+
+## Así se ve
+
+| Inicio | Cartilla en AR | Palabra con 2 cartillas | Lee tu mundo |
+|---|---|---|---|
+| <img src="Docs/capturas/01_inicio.png" width="190"> | <img src="Docs/capturas/02_cartilla.png" width="190"> | <img src="Docs/capturas/03_palabra.png" width="190"> | <img src="Docs/capturas/05_mundo_silabas.png" width="190"> |
+
+| Reto en Lee tu mundo | Juego: escucha y toca | Juego: arma la palabra | Progreso |
+|---|---|---|---|
+| <img src="Docs/capturas/06_mundo_reto.png" width="190"> | <img src="Docs/capturas/07_juego.png" width="190"> | <img src="Docs/capturas/10_armar_palabra_avance.png" width="190"> | <img src="Docs/capturas/11_progreso.png" width="190"> |
+
+Capturas tomadas ejecutando la app en el editor de Unity. La vista de la cámara (mesa con cartillas y letrero) es una escena 3D de prueba porque en la computadora no hay cámara de teléfono; lo que la app dibuja encima es el resultado real del código. Se regeneran con el menú **LetrAR → Tomar capturas para la guía**.
 
 ## Contenido
 
@@ -134,12 +147,13 @@ Assets/
     Scripts/Core/       Lógica sin Unity: Silabificador, Catalogo, Progreso
     Scripts/Runtime/    AppLetrAR (pantallas), GestorCartillas, ContenidoCartilla,
                         LeeTuMundo, JuegoSilabas, ArmarPalabra, Voz
-    Scripts/Editor/     ConstructorEscena, Compilador, ImportadorTexturas
+    Scripts/Editor/     ConstructorEscena, Compilador, ImportadorTexturas, CapturasGuia
     Tests/EditMode/     Pruebas automáticas
     Resources/          Cartillas e íconos
   Plugins/Android/LetrAROcr.androidlib/   Plugin de OCR (ML Kit, Java)
 Herramientas/           Scripts que generan cartillas e íconos
 Cartillas_Imprimibles/  Hojas listas para imprimir
+Docs/                   GUIA_DE_USO.md (guía con imágenes) y capturas/
 GUIA_PRESENTACION.md    Guía para la exposición
 ```
 

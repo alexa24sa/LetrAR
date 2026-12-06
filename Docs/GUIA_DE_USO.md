@@ -1,0 +1,146 @@
+# Guía de uso de LetrAR
+
+Esta guía explica, paso a paso, cómo usar cada función de la app. LetrAR está pensada para personas que todavía no leen: casi no tiene texto, todo se maneja con íconos grandes y una voz que da las instrucciones.
+
+> **Sobre las imágenes:** las capturas se tomaron ejecutando la app en el editor de Unity (`LetrAR → Tomar capturas para la guía`). Como en la computadora no hay cámara de teléfono, lo que "ve la cámara" (la mesa con cartillas y el letrero de la farmacia) es una escena 3D de prueba. Todo lo que dibuja la app encima (figuras, sílabas de colores, botones, juego y progreso) es el resultado real del código. En el teléfono, el fondo es la imagen de la cámara.
+
+## Antes de empezar
+
+1. Instala `LetrAR.apk` en un teléfono Android 10 o superior (ver [README](../README.md#cómo-compilar-el-apk)).
+2. Imprime las hojas de `Cartillas_Imprimibles/` **al 100 % de escala** (cada cartilla mide 9 × 12 cm). Recórtalas.
+3. Sube el volumen: la app habla todo el tiempo.
+4. La primera vez, acepta el permiso de **cámara**.
+5. No necesita internet.
+
+## Los botones
+
+| Ícono | Nombre | Qué hace |
+|---|---|---|
+| Tarjetas azul y amarilla | Cartillas | Abre el módulo 1 (cartillas con realidad aumentada). |
+| Cámara roja | Lee tu mundo | Abre el módulo 2 (leer letreros y etiquetas reales). |
+| Estrella verde | Juego | Abre el módulo 3 (juegos de sílabas). |
+| Trofeo | Progreso | Muestra y dice en voz alta lo que llevas aprendido. |
+| Bocina azul | Repetir | Repite la última instrucción de la voz. Está en todas las pantallas. |
+| Flecha | Regresar | Vuelve a la pantalla de inicio. |
+| Círculo rojo | Capturar | Solo en "Lee tu mundo": toma la foto para leer el texto. |
+| Palomita verde / "otra vez" | Resultado | Aparecen al responder: bien, o inténtalo otra vez. |
+
+## 1. Pantalla de inicio
+
+<img src="capturas/01_inicio.png" width="260" alt="Pantalla de inicio">
+
+Al abrir la app, la voz dice: *"Hola. Bienvenido a LetrAR. Toca las tarjetas para ver las cartillas. Toca la cámara para leer lo que te rodea. Toca la estrella para jugar."*
+
+Detrás de los botones se ve lo que está viendo la cámara.
+
+- Toca un botón grande para entrar a un módulo.
+- Toca el **trofeo** (abajo a la izquierda) para ver tu progreso.
+- Toca la **bocina** (abajo a la derecha) si quieres volver a escuchar la explicación.
+
+## 2. Módulo 1: Cartillas
+
+### Una cartilla: aprender una sílaba
+
+<img src="capturas/02_cartilla.png" width="260" alt="Cartilla MA con su figura en 3D">
+
+1. Toca **Cartillas** (el botón de tarjetas).
+2. Pon una cartilla sobre la mesa y apunta la cámara hacia ella, a unos 20–40 cm.
+3. Encima de la cartilla aparece una **figura en 3D** de la palabra de ejemplo y la **sílaba flotando** (por ejemplo, MA con una mano).
+4. La voz dice la sílaba y su ejemplo: *"ma… de mano"*.
+5. La sílaba queda guardada en tu progreso.
+
+Si mueves la cartilla, la figura la sigue. Si la quitas y la vuelves a poner, la voz la repite (después de unos segundos).
+
+### Dos o más cartillas: formar palabras
+
+<img src="capturas/03_palabra.png" width="260" alt="Cartillas MA y SA forman la palabra MASA">
+
+1. Pon dos cartillas **juntas, una al lado de la otra**, de izquierda a derecha, como se lee.
+2. Si forman una palabra, arriba aparece la palabra separada en sílabas (**MA-SA**) y la voz dice *"ma… sa… masa"*.
+3. Si la palabra es nueva para ti, la voz dice *"¡Formaste una palabra nueva!"* y se guarda en tu progreso.
+4. El orden importa: MA + SA es "masa", pero SA + MA no forma palabra.
+5. Puedes usar hasta 4 cartillas al mismo tiempo.
+
+**Palabras que puedes formar:** MAMÁ, PAPÁ, MASA, SALA, PALA, MALA, TAPA, PATA, LATA, MATA, MESA, PESO, SOPA, LUPA, MAPA, PASA, SOLA, OSO, ASA.
+
+Para MAMÁ y PAPÁ usa la cartilla normal y su segunda copia (MA y MA_2, PA y PA_2).
+
+## 3. Módulo 2: Lee tu mundo
+
+### Apuntar y capturar
+
+<img src="capturas/04_mundo_apuntar.png" width="260" alt="Apuntando la cámara a un letrero">
+
+1. Toca **Lee tu mundo** (el botón de la cámara).
+2. Apunta la cámara a cualquier texto de tu entorno: un letrero, una caja, una etiqueta, un cartel.
+3. Toca el **círculo rojo** de abajo. La voz dice *"Déjame ver."*
+
+### Ver las sílabas
+
+<img src="capturas/05_mundo_silabas.png" width="260" alt="Las palabras del letrero divididas en sílabas de colores">
+
+1. La app reconoce las palabras y pone encima de cada una sus **sílabas en colores** (FAR-MA-CIA, A-BIER-TO).
+2. La voz lee lo que dice el letrero: *"Aquí dice: farmacia, abierto"*.
+3. Luego explica cómo se divide la palabra más larga: *"farmacia. Se divide así: far… ma… cia."*
+4. Toca cualquier sílaba para escucharla.
+
+### El reto
+
+<img src="capturas/06_mundo_reto.png" width="260" alt="Reto resuelto con la palomita verde">
+
+1. La voz propone un reto: *"Ahora toca la sílaba: ma"*.
+2. Toca la sílaba correcta:
+   - Si aciertas, aparece la **palomita verde**, la voz dice *"¡Muy bien! ma"* y la sílaba se guarda en tu progreso.
+   - Si te equivocas, aparece el ícono de "otra vez" y la voz te dice cuál tocaste y cuál buscas.
+3. Para leer otro texto, apunta a otra cosa y vuelve a tocar el círculo rojo.
+
+Si no encuentra letras, la voz dice *"No encontré letras. Acércate un poco y vuelve a tocar el botón rojo."*
+
+## 4. Módulo 3: Juego
+
+El juego alterna dos retos: dos rondas de **escucha y toca** y luego una de **arma la palabra**.
+
+### Escucha y toca
+
+<img src="capturas/07_juego.png" width="260" alt="Tres sílabas para elegir"> <img src="capturas/08_juego_bien.png" width="260" alt="Respuesta correcta">
+
+1. Toca **Juego** (la estrella verde).
+2. La voz dice una sílaba: *"Toca: so"*.
+3. Toca la sílaba que escuchaste entre las tres opciones.
+4. Si aciertas, aparece la palomita y pasa a la siguiente ronda. Cada 3 aciertos seguidos la voz te felicita.
+5. Si te equivocas, la voz te dice cuál tocaste y repite la sílaba que buscas.
+6. ¿No escuchaste bien? Toca la **bocina** para repetir.
+
+El juego prefiere las sílabas que ya aprendiste en las cartillas, para reforzarlas.
+
+### Arma la palabra
+
+<img src="capturas/09_armar_palabra.png" width="260" alt="Espacios vacíos y sílabas revueltas"> <img src="capturas/10_armar_palabra_avance.png" width="260" alt="Primera sílaba colocada">
+
+1. La voz dice una palabra: *"Arma la palabra: tapa. Arrastra las sílabas hacia arriba."*
+2. Abajo están las sílabas revueltas; arriba, los espacios vacíos.
+3. **Arrastra** cada sílaba con el dedo al espacio que le toca, en orden. Al soltarla, la voz la dice.
+4. Cuando completas la palabra:
+   - Si está bien, la voz dice *"¡Muy bien! ta… pa… tapa."* y la palabra se guarda.
+   - Si está mal, te dice lo que armaste y te pide intentarlo otra vez. Puedes volver a arrastrar las sílabas.
+
+## 5. Progreso
+
+<img src="capturas/11_progreso.png" width="260" alt="Sílabas aprendidas">
+
+1. Toca el **trofeo** en la pantalla de inicio.
+2. En la pantalla aparecen todas las sílabas que has aprendido.
+3. La voz dice tu avance: *"Has aprendido 8 sílabas y 2 palabras. Tienes … medallas."* (con tus números)
+4. Las **medallas** se ganan al ir juntando sílabas. Cuando ganas una, la voz dice *"¡Muy bien! Ganaste una medalla."*
+5. El progreso se guarda en el teléfono: si cierras la app, no se pierde.
+
+## Consejos
+
+- Usa buena luz y evita reflejos sobre las cartillas.
+- Deja las cartillas planas sobre la mesa; no las tapes con la mano.
+- En "Lee tu mundo", acércate hasta que el texto se vea grande en la pantalla y mantén el teléfono quieto al tocar el botón rojo.
+- Si el teléfono no es compatible con Vuforia, "Lee tu mundo" sigue funcionando con la cámara normal (sin realidad aumentada).
+
+## Cómo volver a generar estas capturas
+
+En Unity, menú **LetrAR → Tomar capturas para la guía**. Entra a Play, recorre todas las pantallas y guarda las imágenes en `Docs/capturas/`. El script está en `Assets/LetrAR/Scripts/Editor/CapturasGuia.cs`.
