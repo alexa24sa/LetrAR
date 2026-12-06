@@ -1,0 +1,23 @@
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/Compilados/
+*.csproj
+*.sln
+*.apk
+*.aab
+.vs/
+# Licencia de Vuforia: no subir al repositorio
+/Assets/Resources/VuforiaConfiguration.asset
+/Assets/Resources/VuforiaConfiguration.asset.meta
+
+# Paquete de Vuforia (132 MB, supera el límite de GitHub): descargar aparte
+/Packages/*.tgz
+/build/
+*.slnx
+/[Mm]emoryCaptures/
+/.utmp/

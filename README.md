@@ -1,0 +1,165 @@
+# LetrAR
+
+Aplicación de realidad aumentada para Android que ayuda a jóvenes y adultos a aprender a leer y escribir con palabras de su propio entorno (ODS 4 de la ONU, meta 4.6). Materia: Realidad Virtual, ESCOM.
+
+Equipo: Bautista Coello Alexandra, Flores Cedillo Rubén Antonio, Mánica Quintero Marco Antonio.
+
+> La explicación para la exposición (problemática, de dónde salieron los assets, demostración y qué hace cada script) está en [GUIA_PRESENTACION.md](GUIA_PRESENTACION.md).
+
+## Contenido
+
+1. [Qué hace LetrAR](#qué-hace-letrar)
+2. [Cómo funciona](#cómo-funciona)
+3. [Requisitos](#requisitos)
+4. [Cómo abrir el proyecto](#cómo-abrir-el-proyecto)
+5. [Cómo compilar el APK](#cómo-compilar-el-apk)
+6. [Cartillas](#cartillas)
+7. [Pruebas](#pruebas)
+8. [Estructura del proyecto](#estructura-del-proyecto)
+9. [Estado](#estado)
+10. [Licencias](#licencias)
+
+## Qué hace LetrAR
+
+La interfaz casi no usa texto: botones grandes con íconos y una voz en español de México que explica todo, porque está pensada para personas que todavía no saben leer.
+
+| Función | Qué hace |
+|---|---|
+| **Módulo 1: Cartillas** | Apuntas la cámara a una cartilla impresa (MA, PA, SA…). Aparece encima una figura en 3D y la voz dice la sílaba con un ejemplo: "ma… de mano". Si pones varias cartillas juntas, de izquierda a derecha, la app arma la palabra: MA + SA → "ma… sa… masa". |
+| **Módulo 2: Lee tu mundo** | Apuntas a cualquier texto real (un letrero, una caja, un cartel) y tocas el botón de capturar. La app reconoce las palabras (sin internet), las separa en sílabas y te deja tocar cada sílaba para escucharla. |
+| **Módulo 3: Juego** | "Escucha y toca": la voz dice una sílaba y eliges la correcta entre varias. Cada tercera ronda es "Arma la palabra": arrastras las sílabas en orden para formar la palabra que escuchaste. |
+| **Progreso** | Cuenta las sílabas y palabras aprendidas y da insignias. El botón del trofeo dice tu avance en voz alta. Se guarda en el teléfono y se conserva al cerrar la app. |
+| **Botón de bocina** | Repite la última instrucción. |
+
+## Cómo funciona
+
+- **Realidad aumentada con Vuforia.** En lugar de una base de datos descargada del portal de Vuforia (como en la práctica de la carta con la esfera), las cartillas se registran como *Image Targets* desde código al iniciar la app (`ObserverFactory.CreateImageTarget`). Cada cartilla mide 9 cm de ancho y se pueden rastrear hasta 4 al mismo tiempo.
+- **Armado de palabras.** `GestorCartillas` ordena las cartillas visibles por su posición en la pantalla (de izquierda a derecha), junta sus sílabas y busca si forman una palabra del catálogo.
+- **Reconocimiento de texto (OCR).** Usa Google ML Kit Text Recognition, empaquetado dentro del APK, así que funciona sin internet. Se llama desde Unity por medio de un plugin de Android (`Assets/Plugins/Android/LetrAROcr.androidlib`).
+- **Separación en sílabas.** `Silabificador` aplica las reglas del español: grupos consonánticos inseparables (pr, bl, tr…), dígrafos (ch, ll, rr), diptongos y hiatos. Tiene 42 pruebas automáticas.
+- **Voz.** Usa el Text-to-Speech de Android en español de México.
+- **Progreso.** Se guarda en un archivo dentro del almacenamiento de la app.
+
+## Requisitos
+
+- **Unity 6000.6.0f1** con el módulo **Android Build Support** (incluye OpenJDK, Android SDK y NDK).
+- **Vuforia Engine 11.4.4.** El paquete `com.ptc.vuforia.engine-11.4.4.tgz` pesa 132 MB y **no está en el repositorio** (GitHub no acepta archivos de más de 100 MB). Descárgalo de <https://developer.vuforia.com/downloads/SDK> (Vuforia Engine for Unity 11.4.4) y cópialo a la carpeta `Packages/`.
+- **Licencia de Vuforia** (Basic, gratuita) en `Assets/Resources/VuforiaConfiguration.asset`. Este archivo tampoco se sube al repositorio porque contiene la clave. Se obtiene en <https://developer.vuforia.com/license-manager> y se pega en Unity en **Window → Vuforia Configuration → App License Key**.
+- Teléfono Android ARM64 con Android 10 (API 29) o superior. No necesita internet.
+
+## Cómo abrir el proyecto
+
+### Opción A: desde Unity Hub
+
+1. Abre **Unity Hub** → pestaña **Projects**.
+2. Si LetrAR no aparece: **Add → Add project from disk** y elige la carpeta `C:\LetrAR`.
+3. Haz clic en **LetrAR**. Se abre con Unity 6000.6.0f1.
+4. Ya dentro de Unity, menú **LetrAR → Abrir escena principal**.
+
+**Importante:** el proyecto está configurado para Android. Si el Unity que usa Hub no tiene el módulo de Android, Unity muestra un aviso o cambia el proyecto a Windows y ya no se puede compilar el APK. Para agregar el módulo (una sola vez, frente a la computadora, porque pide permiso de administrador):
+
+1. Unity Hub → **Installs**.
+2. En **6000.6.0f1**, el engrane (⚙) → **Add modules**.
+3. Marca **Android Build Support** con **OpenJDK** y **Android SDK & NDK Tools**.
+4. **Install** y acepta el permiso de administrador y las licencias.
+
+### Opción B: con la copia de Unity que ya tiene Android (en esta PC)
+
+En esta computadora hay una copia del editor con Android ya instalado en `C:\Unity_LetrAR\6000.6.0f1` (se hizo así porque la copia de `Program Files` pedía permiso de administrador y no se pudo aceptar en remoto).
+
+- Doble clic en el acceso directo del escritorio **"LetrAR - Unity con Android"**, o
+- desde PowerShell:
+
+```powershell
+& "C:\Unity_LetrAR\6000.6.0f1\Editor\Unity.exe" -projectPath "C:\LetrAR"
+```
+
+Para que Hub use esa copia: **Installs → Locate** y elige `C:\Unity_LetrAR\6000.6.0f1\Editor\Unity.exe`.
+
+### Opción C: en otra computadora (clonando el repositorio)
+
+1. `git clone` de este repositorio.
+2. Copia `com.ptc.vuforia.engine-11.4.4.tgz` a `Packages/` (ver [Requisitos](#requisitos)).
+3. Agrega la carpeta en Unity Hub (**Add → Add project from disk**). La primera vez tarda varios minutos porque Unity regenera la carpeta `Library`.
+4. Pon tu clave de Vuforia en **Window → Vuforia Configuration**.
+5. Menú **LetrAR → Construir escena** para generar la escena y la configuración de Android.
+
+## Cómo compilar el APK
+
+1. Menú **LetrAR → Construir escena**: crea `Assets/LetrAR/Scenes/LetrAR.unity` y configura IL2CPP, ARM64 y API mínima 29.
+2. Menú **LetrAR → Compilar APK**: genera `Compilados/LetrAR.apk`.
+3. Pasa el APK al teléfono (cable USB o Drive) e instálalo, permitiendo "instalar apps de origen desconocido".
+
+Desde la línea de comandos (con la copia que tiene Android):
+
+```powershell
+& "C:\Unity_LetrAR\6000.6.0f1\Editor\Unity.exe" -batchmode -quit -projectPath C:\LetrAR -executeMethod LetrAR.Editor.ConstructorEscena.Construir
+```
+
+```powershell
+& "C:\Unity_LetrAR\6000.6.0f1\Editor\Unity.exe" -batchmode -quit -projectPath C:\LetrAR -buildTarget Android -executeMethod LetrAR.Editor.Compilador.CompilarApk
+```
+
+## Cartillas
+
+- `Herramientas/generar_cartillas.ps1` genera:
+  - `Assets/LetrAR/Resources/Cartillas/*.png`: las imágenes que Vuforia usa como Image Targets.
+  - `Cartillas_Imprimibles/Hoja_*.png`: 5 hojas tamaño carta/A4 a 300 dpi, 4 cartillas de 9 × 12 cm por hoja. **Imprime al 100 % de escala**: la app supone 9 cm de ancho.
+- 17 cartillas: A, E, I, O, U, MA, ME, MI, PA, PE, SA, SO, LA, LU, TA, más una segunda MA y una segunda PA (con otro dibujo) para formar MAMÁ y PAPÁ, porque Vuforia no puede rastrear dos copias de la misma imagen.
+- Palabras que se pueden armar (de izquierda a derecha): MAMÁ, PAPÁ, MASA, SALA, PALA, MALA, TAPA, PATA, LATA, MATA, MESA, PESO, SOPA, LUPA, MAPA, PASA, SOLA, OSO, ASA.
+- `Herramientas/generar_iconos.ps1` genera los íconos de la interfaz.
+
+## Pruebas
+
+Automáticas (Test Runner, EditMode): silabificador, catálogo y progreso. En Unity: **Window → General → Test Runner → EditMode → Run All**. O desde la línea de comandos:
+
+```powershell
+& "C:\Unity_LetrAR\6000.6.0f1\Editor\Unity.exe" -batchmode -projectPath C:\LetrAR -runTests -testPlatform EditMode -testResults C:\LetrAR\Logs\pruebas.xml
+```
+
+Manuales (en el teléfono):
+
+1. Al abrir la app, la voz da la bienvenida y explica los 3 botones.
+2. Botón de cartillas → apunta a cada cartilla: aparece la figura y la voz dice "ma… de mano".
+3. MA + SA juntas → aparece "MA-SA" y la voz dice "ma… sa… masa". SA + MA no forma palabra.
+4. MA + MA_2 → "mamá".
+5. Botón de bocina repite la instrucción; botón de trofeo dice el progreso.
+6. Cierra y vuelve a abrir la app → el progreso se conserva.
+
+## Estructura del proyecto
+
+```
+Assets/
+  LetrAR/
+    Scripts/Core/       Lógica sin Unity: Silabificador, Catalogo, Progreso
+    Scripts/Runtime/    AppLetrAR (pantallas), GestorCartillas, ContenidoCartilla,
+                        LeeTuMundo, JuegoSilabas, ArmarPalabra, Voz
+    Scripts/Editor/     ConstructorEscena, Compilador, ImportadorTexturas
+    Tests/EditMode/     Pruebas automáticas
+    Resources/          Cartillas e íconos
+  Plugins/Android/LetrAROcr.androidlib/   Plugin de OCR (ML Kit, Java)
+Herramientas/           Scripts que generan cartillas e íconos
+Cartillas_Imprimibles/  Hojas listas para imprimir
+GUIA_PRESENTACION.md    Guía para la exposición
+```
+
+## Estado
+
+| Parte | Estado |
+|---|---|
+| Interfaz sin texto (íconos grandes + voz es-MX) | Hecho |
+| Módulo 1: cartillas AR (Vuforia) con voz y armado de palabras | Hecho, falta probar en teléfono |
+| Módulo 2: Lee tu mundo (OCR sin internet; sin AR usa la cámara normal) | Hecho, falta probar en teléfono |
+| Módulo 3: escucha y toca la sílaba + arma la palabra arrastrando | Hecho, falta probar en teléfono |
+| Silabificador del español + pruebas | Hecho (42 pruebas pasan) |
+| Progreso (sílabas, palabras, insignias) guardado en el teléfono | Hecho |
+| APK de Android (59.6 MB, ARM64) | Compilado (no se sube al repositorio) |
+| Trazar la letra con el dedo | Pendiente |
+| Modelos 3D reales | Pendiente (por ahora figuras simples) |
+
+## Licencias
+
+- Vuforia Engine: licencia de PTC (clave Basic para desarrollo).
+- Google ML Kit Text Recognition: términos de Google ML Kit.
+- Íconos y cartillas: generados por el equipo con los scripts de `Herramientas/`.
+- Modelos 3D: por ahora ninguno externo; si se agregan, anotar aquí la fuente y la licencia.
