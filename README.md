@@ -169,7 +169,7 @@ GUIA_PRESENTACION.md    Guía para la exposición
 | Módulo 2: Lee tu mundo (OCR sin internet; sin AR usa la cámara normal) | Hecho, falta probar en teléfono |
 | Módulo 3: escucha y toca la sílaba + arma la palabra arrastrando | Hecho, falta probar en teléfono |
 | Modo lector (lee letreros con números, para la calle) | Hecho, falta probar en teléfono |
-| Silabificador del español + pruebas | Hecho (42 pruebas pasan) |
+| Silabificador del español + pruebas | Hecho (46 pruebas pasan en total) |
 | Progreso (sílabas, palabras, insignias) guardado en el teléfono | Hecho |
 | APK de Android (62.5 MB, ARM64) | Compilado (no se sube al repositorio) |
 | Trazar la letra con el dedo | Pendiente |

@@ -49,7 +49,7 @@ Si el profe pregunta **"¿por qué no bajaron modelos de internet?"**: así no d
 
 ### Módulo 2 – Lee tu mundo (reconocimiento de texto)
 - Apuntas a un texto real (letrero, etiqueta, caja de medicina) y tocas el **botón rojo**.
-- La app toma la foto, **reconoce el texto sin internet**, **lo lee en voz alta** y **dibuja cada palabra dividida en sílabas de colores** encima de la foto: **FAR-MA-CIA**.
+- La app toma la foto, **reconoce el texto sin internet**, **lo lee en voz alta** y **muestra cada palabra dividida en sílabas de colores** en renglones ordenados sobre la foto: **FAR-MA-CIA**. Las palabras no se colocan donde estaban en la foto, sino en renglones derechos (`Core/Acomodo.cs`). Así funciona aunque la foto se tome con el teléfono de lado: antes, el texto girado daba cajas enormes y encimadas que no se podían tocar.
 - Después pone un **reto**: "Toca la sílaba MA". Si aciertas, aparece una palomita; si no, te dice qué sílaba tocaste.
 - **Modo sin AR:** si el teléfono no puede iniciar Vuforia, el módulo usa la cámara normal y funciona igual.
 
@@ -130,7 +130,8 @@ VuforiaBehaviour.Instance.ObserverFactory.CreateImageTarget(imagen, 0.09f, nombr
 | `Runtime/Voz.cs` | Habla usando el TextToSpeech de Android desde C# con `AndroidJavaObject`, en español de México y un poco más lento para que se entienda bien. |
 | `Runtime/GestorCartillas.cs` | **Módulo 1.** Crea los targets de Vuforia. Cuando una tarjeta se detecta (evento `OnTargetStatusChanged`), muestra su figura, dice la sílaba y la registra en el progreso. Cada 0.3 s revisa qué tarjetas se ven, **las ordena por su posición horizontal en la pantalla** (`WorldToViewportPoint(...).x`) y consulta el catálogo para ver si forman una palabra. |
 | `Runtime/ContenidoCartilla.cs` | Construye la figura 3D de cada cartilla con primitivas, la hace girar y pone la sílaba flotando, siempre mirando a la cámara. |
-| `Runtime/LeeTuMundo.cs` | **Módulo 2** y **modo lector**. Toma la foto de pantalla (`ScreenCapture`), la envía al plugin de ML Kit y recibe las palabras con su posición (en JSON). Convierte esas posiciones a coordenadas de la interfaz y dibuja botones de colores con cada sílaba. También maneja el reto y el modo sin AR (`WebCamTexture`). En el modo lector (`soloLeer`) conserva letras y números, ordena las palabras renglón por renglón y de izquierda a derecha, y las lee todas sin sílabas ni reto. |
+| `Runtime/LeeTuMundo.cs` | **Módulo 2** y **modo lector**. Toma la foto de pantalla (`ScreenCapture`), la envía al plugin de ML Kit y recibe las palabras con su posición (en JSON). Dibuja botones de colores con cada sílaba, acomodados en renglones con `Acomodo`. También maneja el reto y el modo sin AR (`WebCamTexture`). En el modo lector (`soloLeer`) conserva letras y números, ordena las palabras renglón por renglón y de izquierda a derecha (si el texto viene girado, respeta el orden del OCR), y las lee todas sin sílabas ni reto. |
+| `Core/Acomodo.cs` | **Acomoda las palabras en pantalla.** Cada palabra es un grupo de cajas que nunca se parte. Los grupos fluyen en renglones centrados entre los botones de arriba y el botón rojo. Si no caben, se achican hasta un mínimo y luego se quitan las últimas palabras, pero nunca la del reto. Tiene **pruebas automáticas**: nada se sale de la zona, nada se encima y una palabra no se parte en dos renglones. |
 | `Plugins/Android/LetrAROcr.androidlib/OcrLetrAR.java` | Plugin de Android que llama a ML Kit y regresa el resultado a C# por medio de una interfaz (`AndroidJavaProxy`). |
 | `Runtime/JuegoSilabas.cs` | **Módulo 3**, juego "escucha y toca". Elige de preferencia sílabas que ya aprendiste, para reforzarlas. |
 | `Runtime/ArmarPalabra.cs` | **Módulo 3**, juego "arma la palabra". Las fichas se arrastran con `IBeginDragHandler`, `IDragHandler` e `IEndDragHandler` y se acomodan en el espacio más cercano. |
@@ -145,7 +146,7 @@ VuforiaBehaviour.Instance.ObserverFactory.CreateImageTarget(imagen, 0.09f, nombr
 5. **Diptongo:** una vocal débil (i, u) junto a otra vocal se quedan en la misma sílaba: **tien**-da, a-**gua**.
 6. **Hiato:** dos vocales fuertes (a, e, o), o una débil con acento (í, ú), se separan: po-**e**-ta, dí-**a**, pa-**ís**.
 
-Hay **42 pruebas automáticas** en Unity (Test Runner) y todas pasan.
+Hay **46 pruebas automáticas** en Unity (Test Runner) y todas pasan.
 
 ### ¿Por qué funciona sin internet?
 - Vuforia reconoce las imágenes en el teléfono.

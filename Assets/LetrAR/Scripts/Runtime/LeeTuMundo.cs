@@ -12,7 +12,8 @@ namespace LetrAR
 {
     /// <summary>
     /// Módulo 2 "Lee tu mundo": captura lo que ve la cámara, reconoce el texto sin internet (ML Kit),
-    /// lo lee en voz alta, dibuja cada palabra dividida en sílabas de colores encima de la foto y
+    /// lo lee en voz alta, muestra cada palabra dividida en sílabas de colores (en renglones ordenados sobre la
+    /// foto, sin importar si el texto venía girado) y
     /// propone un reto ("toca la sílaba MA"). Si Vuforia no puede iniciar, usa la cámara normal (modo sin AR).
     ///
     /// Con soloLeer activado es el "Modo lector" (para la calle): lee en voz alta TODO el texto en orden
@@ -187,10 +188,10 @@ namespace LetrAR
                 .ToList();
             if (palabras.Count == 0) { SinTexto(); return; }
 
-            foreach (var item in palabras) DibujarPalabra(item.p, item.limpia);
+            var elegida = palabras.Select(p => p.limpia).OrderByDescending(p => Silabificador.Dividir(p).Count).First();
+            DibujarPalabras(palabras.Select(p => p.limpia).ToList(), elegida);
 
             Voz.Instancia.Decir("Aquí dice: " + string.Join(", ", palabras.Select(p => p.limpia.ToLowerInvariant())));
-            var elegida = palabras.Select(p => p.limpia).OrderByDescending(p => Silabificador.Dividir(p).Count).First();
             var silabas = Silabificador.Dividir(elegida);
             Voz.Instancia.Decir($"{elegida.ToLowerInvariant()}. Se divide así: {string.Join("... ", silabas.Select(s => s.ToLowerInvariant()))}.", true);
             AppLetrAR.Instancia.Progreso.RegistrarPalabra(elegida);
@@ -202,14 +203,18 @@ namespace LetrAR
             }
         }
 
-        void DibujarPalabra(PalabraOcr p, string limpia)
+        /// <summary>
+        /// Muestra cada palabra como un grupo de sílabas de colores, acomodadas en renglones.
+        /// La palabra del reto siempre se muestra (aunque haya muchas palabras y no quepan todas).
+        /// </summary>
+        void DibujarPalabras(List<string> palabras, string elegida)
         {
-            var fila = CrearFila(p, limpia);
-            var silabas = Silabificador.Dividir(limpia);
-            for (int i = 0; i < silabas.Count; i++)
+            var grupos = palabras.Select(p => Silabificador.Dividir(p).Select(x => x.ToUpperInvariant()).ToArray()).ToList();
+            var zona = CrearZona();
+            foreach (var c in Acomodo.Calcular(grupos, zona.rect.width, zona.rect.height, palabras.IndexOf(elegida)))
             {
-                string s = silabas[i].ToUpperInvariant();
-                CrearCaja(fila, s, Colores[i % Colores.Length], Color.white).onClick.AddListener(() => TocarSilaba(s, limpia));
+                string palabra = palabras[c.Grupo], s = grupos[c.Grupo][c.Indice];
+                CrearCaja(zona, c, s, Colores[c.Indice % Colores.Length], Color.white).onClick.AddListener(() => TocarSilaba(s, palabra));
             }
         }
 
@@ -225,51 +230,60 @@ namespace LetrAR
                 .ToList();
             if (palabras.Count == 0) { SinTexto(); return; }
 
-            // Mismo renglón si su centro cae en la misma franja (del alto típico de una palabra).
-            float altoTipico = Mathf.Max(1f, palabras.Select(x => (float)x.p.h).OrderBy(a => a).ElementAt(palabras.Count / 2));
-            var ordenadas = palabras
-                .OrderBy(x => Mathf.Round((x.p.y + x.p.h / 2f) / altoTipico))
-                .ThenBy(x => x.p.x)
-                .ToList();
-
-            foreach (var x in ordenadas)
+            // Si el texto viene girado (foto de lado), las cajas de las palabras largas son más altas que
+            // anchas; ahí no se puede ordenar por renglones de la foto y se respeta el orden del OCR,
+            // que ya sigue el orden de lectura. Si no, mismo renglón si su centro cae en la misma franja.
+            var largas = palabras.Where(x => x.limpia.Length >= 3).ToList();
+            bool girado = largas.Count > 0 && largas.Count(x => x.p.h > x.p.w) * 2 > largas.Count;
+            var ordenadas = palabras;
+            if (!girado)
             {
-                string palabra = x.limpia;
-                var fila = CrearFila(x.p, palabra);
-                CrearCaja(fila, palabra.ToUpperInvariant(), new Color(1f, 0.85f, 0.1f), Color.black)
+                float altoTipico = Mathf.Max(1f, palabras.Select(x => (float)x.p.h).OrderBy(a => a).ElementAt(palabras.Count / 2));
+                ordenadas = palabras
+                    .OrderBy(x => Mathf.Round((x.p.y + x.p.h / 2f) / altoTipico))
+                    .ThenBy(x => x.p.x)
+                    .ToList();
+            }
+
+            var textos = ordenadas.Select(x => x.limpia).ToList();
+            var zona = CrearZona();
+            foreach (var c in Acomodo.Calcular(textos.Select(t => new[] { t.ToUpperInvariant() }).ToList(), zona.rect.width, zona.rect.height))
+            {
+                string palabra = textos[c.Grupo];
+                CrearCaja(zona, c, palabra.ToUpperInvariant(), new Color(1f, 0.85f, 0.1f), Color.black)
                     .onClick.AddListener(() => Voz.Instancia.Decir(palabra.ToLowerInvariant()));
             }
             Voz.Instancia.Decir("Aquí dice: " + string.Join(" ", ordenadas.Select(x => x.limpia.ToLowerInvariant())));
         }
 
-        /// <summary>Fila colocada encima de la palabra en la foto. Entradas: caja del OCR y texto limpio.</summary>
-        RectTransform CrearFila(PalabraOcr p, string limpia)
+        /// <summary>
+        /// Zona donde se acomodan las palabras: entre los botones de arriba (regresar y bocina) y el
+        /// botón rojo de abajo, con un fondo oscuro transparente para que se lean sobre cualquier foto.
+        /// </summary>
+        RectTransform CrearZona()
         {
-            float escala = canvas.scaleFactor;
-            var esquina = new Vector2(p.x, Screen.height - p.y - p.h);
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(panel, esquina, null, out var local);
-            float alto = Mathf.Max(p.h / escala, 70f);
-            float ancho = Mathf.Max(p.w / escala, alto * limpia.Length * 0.55f);
-
-            var fila = new GameObject("Palabra_" + limpia, typeof(RectTransform), typeof(HorizontalLayoutGroup));
-            fila.transform.SetParent(transform, false);
-            var rt = (RectTransform)fila.transform;
-            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
-            rt.pivot = new Vector2(0, 0);
-            rt.anchoredPosition = local;
-            rt.sizeDelta = new Vector2(ancho, alto);
-            var layout = fila.GetComponent<HorizontalLayoutGroup>();
-            layout.spacing = 6;
-            layout.childForceExpandWidth = true;
-            layout.childForceExpandHeight = true;
-            superpuestos.Add(fila.gameObject);
+            var go = new GameObject("Resultados", typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(transform, false);
+            var rt = (RectTransform)go.transform;
+            rt.anchorMin = new Vector2(0.04f, 0.19f);
+            rt.anchorMax = new Vector2(0.96f, 0.85f);
+            rt.offsetMin = rt.offsetMax = Vector2.zero;
+            var fondo = go.GetComponent<Image>();
+            fondo.color = new Color(0f, 0f, 0f, 0.35f);
+            fondo.raycastTarget = false;
+            superpuestos.Add(go);
             return rt;
         }
 
-        static Button CrearCaja(Transform fila, string texto, Color fondo, Color letra)
+        /// <summary>Caja tocable (sílaba o palabra) en el lugar que calculó Acomodo dentro de la zona.</summary>
+        static Button CrearCaja(RectTransform zona, Acomodo.Caja c, string texto, Color fondo, Color letra)
         {
             var go = new GameObject(texto, typeof(RectTransform), typeof(Image), typeof(Button));
-            go.transform.SetParent(fila, false);
+            go.transform.SetParent(zona, false);
+            var rt = (RectTransform)go.transform;
+            rt.anchorMin = rt.anchorMax = rt.pivot = Vector2.zero;
+            rt.anchoredPosition = new Vector2(c.X, c.Y);
+            rt.sizeDelta = new Vector2(c.Ancho, c.Alto);
             go.GetComponent<Image>().color = fondo;
             var t = new GameObject("Texto", typeof(RectTransform), typeof(Text)).GetComponent<Text>();
             t.transform.SetParent(go.transform, false);

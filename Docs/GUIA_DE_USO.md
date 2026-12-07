@@ -87,7 +87,7 @@ Para MAMÁ y PAPÁ usa la cartilla normal y su segunda copia (MA y MA_2, PA y PA
 
 <img src="capturas/05_mundo_silabas.png" width="260" alt="Las palabras del letrero divididas en sílabas de colores">
 
-1. La app reconoce las palabras y pone encima de cada una sus **sílabas en colores** (FAR-MA-CIA, A-BIER-TO).
+1. La app reconoce las palabras y las muestra en el centro de la pantalla, en renglones ordenados, con sus **sílabas en colores** (FAR-MA-CIA, A-BIER-TO). Se acomodan igual aunque la foto se haya tomado con el teléfono de lado o el texto venga girado: siempre quedan derechas, sin encimarse y fáciles de tocar. Si hay muchas palabras, se hacen más chicas; la palabra del reto siempre aparece.
 2. La voz lee lo que dice el letrero: *"Aquí dice: farmacia, abierto"*.
 3. Luego explica cómo se divide la palabra más larga: *"farmacia. Se divide así: far… ma… cia."*
 4. Toca cualquier sílaba para escucharla.
