@@ -71,7 +71,7 @@ Si el profe pregunta **"¿por qué no bajaron modelos de internet?"**: así no d
 
 ## 4. Demostración (guion de 3–4 minutos)
 
-1. **Abre la app.** Se escucha la bienvenida. Señala que **no hay texto**, solo íconos y voz.
+1. **Abre la app.** La voz explica qué es la app y para qué sirve cada botón, señalándolo por su dibujo y lugar. Señala que **no hay texto**, solo íconos y voz, y que la bocina repite la explicación.
 2. **Cartillas:**
    1. Toca el ícono de las tarjetas.
    2. Pon la cartilla **A**: aparece la abeja y dice "a… de abeja".

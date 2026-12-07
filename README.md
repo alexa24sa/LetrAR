@@ -44,7 +44,7 @@ La interfaz casi no usa texto: botones grandes con íconos y una voz en español
 | **Modo lector** | Para usarse en la calle: apuntas a un letrero, el frente de un camión o una etiqueta, tocas el botón rojo y la app **lee en voz alta todo el texto, incluidos los números** ("Aquí dice: ruta 57 indios verdes"). No enseña ni pone retos; solo lee. |
 | **Módulo 3: Juego** | "Escucha y toca": la voz dice una sílaba y eliges la correcta entre varias. Cada tercera ronda es "Arma la palabra": arrastras las sílabas en orden para formar la palabra que escuchaste. |
 | **Progreso** | Cuenta las sílabas y palabras aprendidas y da insignias. El botón del trofeo dice tu avance en voz alta. Se guarda en el teléfono y se conserva al cerrar la app. |
-| **Botón de bocina** | Repite la última instrucción. |
+| **Botón de bocina** | En el inicio repite la explicación de toda la app; en las demás pantallas, la última instrucción. |
 
 ## Cómo funciona
 
@@ -135,11 +135,11 @@ Automáticas (Test Runner, EditMode): silabificador, catálogo y progreso. En Un
 
 Manuales (en el teléfono):
 
-1. Al abrir la app, la voz da la bienvenida y explica los 3 botones.
+1. Al abrir la app, la voz explica qué es LetrAR y para qué sirve cada botón (por su dibujo y lugar), y que la bocina repite la explicación.
 2. Botón de cartillas → apunta a cada cartilla: aparece la figura y la voz dice "ma… de mano".
 3. MA + SA juntas → aparece "MA-SA" y la voz dice "ma… sa… masa". SA + MA no forma palabra.
 4. MA + MA_2 → "mamá".
-5. Botón de bocina repite la instrucción; botón de trofeo dice el progreso.
+5. Botón de bocina: en el inicio repite la explicación completa; en las demás pantallas, la instrucción. Botón de trofeo: dice el progreso.
 6. Cierra y vuelve a abrir la app → el progreso se conserva.
 
 ## Estructura del proyecto

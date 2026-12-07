@@ -64,7 +64,8 @@ Con la **Depuración USB** activada en el teléfono (Ajustes → Opciones de des
 
 Marca cada punto en el teléfono:
 
-- [ ] La voz da la bienvenida al abrir.
+- [ ] La voz da la bienvenida al abrir y explica cada botón.
+- [ ] En el inicio, la bocina repite la explicación completa.
 - [ ] **Cartillas:** al apuntar a **MA**, aparece la figura encima y la voz dice "ma… de mano".
 - [ ] Prueba también **SA**, **PA** y una vocal.
 - [ ] **MA + SA** juntas (MA a la izquierda) → aparece **MA-SA** y la voz dice "masa".

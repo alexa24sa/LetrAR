@@ -21,7 +21,7 @@ Esta guía explica, paso a paso, cómo usar cada función de la app. LetrAR est�
 | Estrella verde | Juego | Abre el módulo 3 (juegos de sílabas). |
 | Letrero morado que habla | Modo lector | Lee en voz alta cualquier letrero, camión o etiqueta, con números (para usarse en la calle). |
 | Trofeo | Progreso | Muestra y dice en voz alta lo que llevas aprendido. |
-| Bocina azul | Repetir | Repite la última instrucción de la voz. Está en todas las pantallas. |
+| Bocina azul | Repetir | En el inicio, repite la explicación completa de la app. En las demás pantallas repite lo último que dijo la voz. Está en todas las pantallas. |
 | Flecha | Regresar | Vuelve a la pantalla de inicio. |
 | Círculo rojo | Capturar | En "Lee tu mundo" y en el modo lector: toma la foto para leer el texto. |
 | Palomita verde / "otra vez" | Resultado | Aparecen al responder: bien, o inténtalo otra vez. |
@@ -30,13 +30,20 @@ Esta guía explica, paso a paso, cómo usar cada función de la app. LetrAR est�
 
 <img src="capturas/01_inicio.png" width="260" alt="Pantalla de inicio">
 
-Al abrir la app, la voz dice: *"Hola. Bienvenido a LetrAR. Toca las tarjetas para ver las cartillas. Toca la cámara para aprender a leer lo que te rodea. Toca la estrella para jugar. Toca el letrero que habla y te leo los letreros de la calle."*
+Al abrir la app, la voz explica qué es LetrAR y para qué sirve cada botón. Describe cada botón por su dibujo y su lugar en la pantalla, porque la persona puede no saber leer:
+
+1. *"Hola. Bienvenido a LetrAR. Esta aplicación te ayuda a aprender a leer y a escribir, con la cámara de tu teléfono y con mi voz. No necesitas saber leer para usarla: yo te digo todo."*
+2. Los cuatro botones grandes, uno por uno: las **tarjetas** (arriba a la izquierda, sílabas y palabras), la **cámara** (arriba a la derecha, leer lo que te rodea), la **estrella** (abajo a la izquierda, juego) y el **letrero morado** (abajo a la derecha, leer letreros de la calle con números).
+3. El **trofeo** (progreso) y la **flecha** (regresar al inicio).
+4. *"Si quieres que te explique otra vez para qué sirve cada botón, toca la bocina."*
+
+Al regresar al inicio desde otra pantalla, la voz solo dice: *"Estás en el inicio. Si quieres saber qué hace cada botón, toca la bocina."*
 
 Detrás de los botones se ve lo que está viendo la cámara.
 
 - Toca uno de los cuatro botones grandes: tarjetas (cartillas), cámara (Lee tu mundo), estrella (juego) o letrero que habla (modo lector).
 - Toca el **trofeo** (abajo a la izquierda) para ver tu progreso.
-- Toca la **bocina** (abajo a la derecha) si quieres volver a escuchar la explicación.
+- Toca la **bocina** (abajo a la derecha) para volver a escuchar **toda la explicación** de la app.
 
 ## 2. Módulo 1: Cartillas
 

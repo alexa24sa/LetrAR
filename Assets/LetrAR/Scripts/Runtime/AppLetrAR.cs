@@ -21,11 +21,30 @@ namespace LetrAR
         [SerializeField] GameObject panelInicio, panelCartillas, panelMundo, panelJuego, panelProgreso, panelLector;
         [SerializeField] Text textoProgreso;
 
-        static readonly string[] Bienvenida =
+        /// <summary>
+        /// Explicación completa de la app: qué es, para qué sirve cada botón y cómo volver a escucharla.
+        /// Se dice al abrir la app y cada vez que se toca la bocina en la pantalla de inicio.
+        /// Cada botón se describe por su dibujo y su lugar, porque la persona puede no saber leer.
+        /// </summary>
+        static readonly string[] Explicacion =
         {
             "Hola. Bienvenido a LetrAR.",
-            "Toca las tarjetas para ver las cartillas. Toca la cámara para aprender a leer lo que te rodea. Toca la estrella para jugar. Toca el letrero que habla y te leo los letreros de la calle."
+            "Esta aplicación te ayuda a aprender a leer y a escribir, con la cámara de tu teléfono y con mi voz. No necesitas saber leer para usarla: yo te digo todo.",
+            "En esta pantalla hay cuatro botones grandes.",
+            "Arriba a la izquierda, el botón de las tarjetas: sirve para aprender sílabas. Apunta la cámara a una tarjeta y te digo cómo suena. Si pones dos tarjetas juntas, formas una palabra.",
+            "Arriba a la derecha, el botón de la cámara: sirve para aprender a leer lo que hay a tu alrededor, como letreros y etiquetas. Te leo cada palabra y te la separo en sílabas.",
+            "Abajo a la izquierda, el botón de la estrella: es un juego. Escuchas una sílaba y tocas la correcta.",
+            "Abajo a la derecha, el letrero morado que habla: sirve para la calle. Apuntas a un letrero, a un camión o a una etiqueta, y te digo lo que dice, con todo y números.",
+            "Hasta abajo, a la izquierda, el trofeo: ahí te digo cuántas sílabas y palabras has aprendido.",
+            "En cada pantalla, la flecha de arriba te regresa aquí.",
+            "Si quieres que te explique otra vez para qué sirve cada botón, toca la bocina."
         };
+
+        /// <summary>Dice toda la explicación de la app (interrumpe lo que se esté diciendo).</summary>
+        public void Explicar()
+        {
+            for (int i = 0; i < Explicacion.Length; i++) Voz.Instancia.Decir(Explicacion[i], i > 0);
+        }
 
         void Awake()
         {
@@ -46,7 +65,7 @@ namespace LetrAR
         void Start()
         {
             Ir(Pantalla.Inicio);
-            foreach (var f in Bienvenida) Voz.Instancia.Decir(f, true);
+            Explicar();
         }
 
         /// <summary>Cambia de pantalla. Entrada: pantalla destino (como entero, para los botones de la UI).</summary>
@@ -64,6 +83,9 @@ namespace LetrAR
             if (panelLector != null) panelLector.SetActive(p == Pantalla.Lector);
             switch (p)
             {
+                case Pantalla.Inicio:
+                    if (Time.timeSinceLevelLoad > 1f) Voz.Instancia.Decir("Estás en el inicio. Si quieres saber qué hace cada botón, toca la bocina.");
+                    break;
                 case Pantalla.Cartillas: Voz.Instancia.Decir("Apunta la cámara a una tarjeta. Pon dos tarjetas juntas para formar una palabra."); break;
                 case Pantalla.Mundo: Voz.Instancia.Decir("Apunta la cámara a un letrero o a una etiqueta, y toca el botón rojo."); break;
                 case Pantalla.Juego: Voz.Instancia.Decir("Escucha y toca la sílaba correcta."); break;
@@ -72,8 +94,15 @@ namespace LetrAR
             }
         }
 
-        /// <summary>Repite por voz la última instrucción.</summary>
-        public void RepetirVoz() => Voz.Instancia.Repetir();
+        /// <summary>
+        /// Bocina: en el inicio repite la explicación completa de la app;
+        /// en las demás pantallas repite lo último que se dijo (instrucción, sílaba o palabra).
+        /// </summary>
+        public void RepetirVoz()
+        {
+            if (Actual == Pantalla.Inicio) Explicar();
+            else Voz.Instancia.Repetir();
+        }
 
         /// <summary>
         /// Registra una sílaba aprendida y anuncia las insignias nuevas.
