@@ -7,9 +7,12 @@ namespace LetrAR.Pruebas
     public class CatalogoProgresoPruebas
     {
         [Test]
-        public void HayQuinceCartillasConImagen()
+        public void HayNoventaYOchoCartillasConModelo()
         {
-            Assert.AreEqual(15, Catalogo.Cartillas.Count);
+            Assert.AreEqual(98, Catalogo.Cartillas.Count);
+            foreach (var c in Catalogo.Cartillas)
+                Assert.IsTrue(File.Exists($"Assets/LetrAR/Resources/Modelos/{c.Figura}.glb"), c.Figura);
+            Assert.AreEqual(100, Directory.GetFiles("Assets/LetrAR/Resources/Cartillas", "*.png").Length);
         }
 
         [Test]

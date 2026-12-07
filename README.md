@@ -120,9 +120,18 @@ Desde la línea de comandos (con la copia que tiene Android):
 
 - `Herramientas/generar_cartillas.ps1` genera:
   - `Assets/LetrAR/Resources/Cartillas/*.png`: las imágenes que Vuforia usa como Image Targets.
-  - `Cartillas_Imprimibles/Hoja_*.png`: 5 hojas tamaño carta/A4 a 300 dpi, 4 cartillas de 9 × 12 cm por hoja. **Imprime al 100 % de escala**: la app supone 9 cm de ancho.
-- 17 cartillas: A, E, I, O, U, MA, ME, MI, PA, PE, SA, SO, LA, LU, TA, más una segunda MA y una segunda PA (con otro dibujo) para formar MAMÁ y PAPÁ, porque Vuforia no puede rastrear dos copias de la misma imagen.
-- Palabras que se pueden armar (de izquierda a derecha): MAMÁ, PAPÁ, MASA, SALA, PALA, MALA, TAPA, PATA, LATA, MATA, MESA, PESO, SOPA, LUPA, MAPA, PASA, SOLA, OSO, ASA.
+  - `Cartillas_Imprimibles/Hoja_*.png`: 25 hojas tamaño carta/A4 a 300 dpi, 4 cartillas de 9 × 12 cm por hoja. **Imprime al 100 % de escala**: la app supone 9 cm de ancho.
+- 100 cartillas: las 5 vocales, las sílabas directas de casi todas las consonantes (M, P, S, L, T, N, D, R, C, B, F, G, J, V, LL, CH, Y, Z, H, K, X) y algunas trabadas (TRI, PRE, PLA, FRE, TRE, GLO, FLO, BRO, PLU, TRO, DRA). Hay una segunda MA y una segunda PA (con otro dibujo) para formar MAMÁ y PAPÁ, porque Vuforia no puede rastrear dos copias de la misma imagen.
+- La lista está en `Herramientas/silabas.txt` (una por renglón); el generador la lee de ahí.
+- Se pueden armar 62 palabras de izquierda a derecha, por ejemplo MAMÁ, PAPÁ, MASA, CASA, GATO, PATO, LUNA, MANO, VACA, PELOTA, PALOMA, ZAPATO, TOMATE (la lista completa está en `Catalogo.cs`).
+
+## Modelos 3D
+
+- Cada cartilla muestra encima un modelo 3D low poly de [Poly Pizza](https://poly.pizza) (formato `.glb`) en `Assets/LetrAR/Resources/Modelos/`. Por ejemplo, PA muestra un pato y MA una mano.
+- Unity los importa con el paquete **glTFast** (`com.unity.cloud.gltfast`, ya está en `Packages/manifest.json`).
+- `ContenidoCartilla.Normalizar` centra cada modelo, lo apoya sobre la cartilla y lo escala para que su lado más grande mida el 70 % del ancho de la cartilla. Así todos se ven del mismo tamaño aunque vengan a escalas distintas.
+- Autores y licencias (CC-BY 3.0 y CC0) en [`Docs/CREDITOS_MODELOS.md`](Docs/CREDITOS_MODELOS.md).
+- Menú **LetrAR → Foto de todas las cartillas con su modelo** genera `Docs/capturas/modelos_1..3.png` para revisar todos los modelos de un vistazo.
 - `Herramientas/generar_iconos.ps1` genera los íconos de la interfaz.
 
 ## Pruebas
@@ -171,9 +180,9 @@ GUIA_PRESENTACION.md    Guía para la exposición
 | Modo lector (lee letreros con números, para la calle) | Hecho, falta probar en teléfono |
 | Silabificador del español + pruebas | Hecho (46 pruebas pasan en total) |
 | Progreso (sílabas, palabras, insignias) guardado en el teléfono | Hecho |
-| APK de Android (62.5 MB, ARM64) | Compilado (no se sube al repositorio) |
+| APK de Android (68 MB, ARM64) | Compilado (no se sube al repositorio) |
 | Trazar la letra con el dedo | Pendiente |
-| Modelos 3D reales | Pendiente (por ahora figuras simples) |
+| Modelos 3D de Poly Pizza en las 100 cartillas | Hecho |
 
 ## Licencias
 

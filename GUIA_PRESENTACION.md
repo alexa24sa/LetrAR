@@ -24,9 +24,9 @@ Equipo: Bautista Coello Alexandra, Flores Cedillo Rubén Antonio, Mánica Quinte
 | Asset | Origen |
 |---|---|
 | **Vuforia Engine 11.4.4** | Paquete oficial de PTC para Unity, con licencia Basic (gratuita para desarrollo) que se obtiene en el portal de Vuforia (developer.vuforia.com). |
-| **Las 17 cartillas** (A, E, I, O, U, MA, ME, MI, PA, PE, SA, SO, LA, LU, TA, más una segunda MA y una segunda PA) | **Las generamos nosotros** con un script (`Herramientas/generar_cartillas.ps1`). Cada tarjeta lleva la sílaba grande y un **patrón de figuras de colores de alto contraste, diferente en cada una**, para que Vuforia la reconozca. Se imprimen en hojas A4, 4 por hoja, de 9 × 12 cm. |
+| **Las 100 cartillas** (vocales, sílabas directas de casi todas las consonantes, algunas trabadas como TRI o PLA, más una segunda MA y una segunda PA) | **Las generamos nosotros** con un script (`Herramientas/generar_cartillas.ps1`). Cada tarjeta lleva la sílaba grande y un **patrón de figuras de colores de alto contraste, diferente en cada una**, para que Vuforia la reconozca. Se imprimen en 25 hojas A4, 4 por hoja, de 9 × 12 cm. La lista de sílabas está en `Herramientas/silabas.txt`. |
 | **Íconos de la interfaz** (tarjetas, cámara, estrella, flecha, bocina, trofeo, palomita) | **Los generamos nosotros** con el script `Herramientas/generar_iconos.ps1`. |
-| **Figuras 3D sobre las cartillas** (abeja, sol, luna, mesa, taza, pato…) | **Las construimos en Unity con primitivas** (esferas, cubos, cilindros) desde código, en `ContenidoCartilla.cs`. |
+| **Modelos 3D sobre las cartillas** (abeja, mano, pato, gato, casa, pelota…) | **Los descargamos de [Poly Pizza](https://poly.pizza)**, un sitio de modelos low poly gratuitos con licencia CC-BY 3.0 o CC0. Son 98 archivos `.glb` en `Resources/Modelos`, importados con el paquete glTFast. Los autores de cada modelo están en `Docs/CREDITOS_MODELOS.md`. |
 | **Reconocimiento de texto (OCR)** | **Google ML Kit Text Recognition v2**, versión *bundled*: el modelo va dentro del APK y por eso funciona sin internet. |
 | **Voz** | El motor **TextToSpeech de Android** que ya trae el teléfono, configurado en español de México. |
 | **Datos de la problemática** | INEGI: Censo 2020 y ENDUTIH 2024. |
@@ -129,12 +129,13 @@ VuforiaBehaviour.Instance.ObserverFactory.CreateImageTarget(imagen, 0.09f, nombr
 | `Runtime/AppLetrAR.cs` | **Navegación**: activa el panel de cada pantalla, dice por voz qué hacer y detecta si Vuforia no pudo iniciar (modo sin AR). |
 | `Runtime/Voz.cs` | Habla usando el TextToSpeech de Android desde C# con `AndroidJavaObject`, en español de México y un poco más lento para que se entienda bien. |
 | `Runtime/GestorCartillas.cs` | **Módulo 1.** Crea los targets de Vuforia. Cuando una tarjeta se detecta (evento `OnTargetStatusChanged`), muestra su figura, dice la sílaba y la registra en el progreso. Cada 0.3 s revisa qué tarjetas se ven, **las ordena por su posición horizontal en la pantalla** (`WorldToViewportPoint(...).x`) y consulta el catálogo para ver si forman una palabra. |
-| `Runtime/ContenidoCartilla.cs` | Construye la figura 3D de cada cartilla con primitivas, la hace girar y pone la sílaba flotando, siempre mirando a la cámara. |
+| `Runtime/ContenidoCartilla.cs` | Carga el modelo 3D de cada cartilla y lo **normaliza** (`Normalizar`): calcula su caja con los renderers, lo centra, lo apoya sobre la cartilla y lo escala para que su lado más grande sea el 70 % del ancho de la tarjeta, porque cada autor usa otra escala. Lo hace girar y pone la sílaba flotando, siempre mirando a la cámara. |
 | `Runtime/LeeTuMundo.cs` | **Módulo 2** y **modo lector**. Toma la foto de pantalla (`ScreenCapture`), la envía al plugin de ML Kit y recibe las palabras con su posición (en JSON). Dibuja botones de colores con cada sílaba, acomodados en renglones con `Acomodo`. También maneja el reto y el modo sin AR (`WebCamTexture`). En el modo lector (`soloLeer`) conserva letras y números, ordena las palabras renglón por renglón y de izquierda a derecha (si el texto viene girado, respeta el orden del OCR), y las lee todas sin sílabas ni reto. |
 | `Core/Acomodo.cs` | **Acomoda las palabras en pantalla.** Cada palabra es un grupo de cajas que nunca se parte. Los grupos fluyen en renglones centrados entre los botones de arriba y el botón rojo. Si no caben, se achican hasta un mínimo y luego se quitan las últimas palabras, pero nunca la del reto. Tiene **pruebas automáticas**: nada se sale de la zona, nada se encima y una palabra no se parte en dos renglones. |
 | `Plugins/Android/LetrAROcr.androidlib/OcrLetrAR.java` | Plugin de Android que llama a ML Kit y regresa el resultado a C# por medio de una interfaz (`AndroidJavaProxy`). |
 | `Runtime/JuegoSilabas.cs` | **Módulo 3**, juego "escucha y toca". Elige de preferencia sílabas que ya aprendiste, para reforzarlas. |
 | `Runtime/ArmarPalabra.cs` | **Módulo 3**, juego "arma la palabra". Las fichas se arrastran con `IBeginDragHandler`, `IDragHandler` e `IEndDragHandler` y se acomodan en el espacio más cercano. |
+| `Editor/VistaModelos.cs` | Menú **LetrAR → Foto de todas las cartillas con su modelo**: dibuja las 100 cartillas con su modelo en `Docs/capturas/modelos_1..3.png` para revisarlas sin teléfono. |
 | `Editor/ConstructorEscena.cs` | Construye la escena y configura Android desde un menú (**LetrAR → Construir escena**): IL2CPP, ARM64 y Android 10 como mínimo, que es lo que pide Vuforia 11.4. |
 | `Editor/Compilador.cs` | Genera el APK (**LetrAR → Compilar APK**). |
 
@@ -164,5 +165,5 @@ Hay **46 pruebas automáticas** en Unity (Test Runner) y todas pasan.
 - **¿Qué falta?**
   - Probar con usuarios reales, de 5 a 10 personas, midiendo cuántas sílabas reconocen antes y después.
   - El ejercicio de **trazar la letra con el dedo**.
-  - Más cartillas, lenguas indígenas y aritmética básica.
+  - Lenguas indígenas y aritmética básica.
 - **¿Cómo se mide si funciona?** Con una lista fija de sílabas, antes y después de 1 o 2 semanas; con una encuesta de facilidad de uso con caritas o por voz; y con el porcentaje de textos reales que la app reconoce.

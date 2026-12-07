@@ -8,13 +8,13 @@
 |---|---|
 | Teléfono Android | Android 10 o superior, de 64 bits (casi todos los teléfonos desde 2019). No necesita internet. |
 | Archivo `LetrAR.apk` | Está en la PC en `C:\LetrAR\Compilados\LetrAR.apk` (62.5 MB). No está en GitHub porque lleva dentro la clave de Vuforia. Para generarlo de nuevo: menú **LetrAR → Compilar APK**. |
-| Las cartillas impresas | Las 5 hojas de [`Cartillas_Imprimibles/`](../Cartillas_Imprimibles): 17 cartillas en total. |
+| Las cartillas impresas | Las 25 hojas de [`Cartillas_Imprimibles/`](../Cartillas_Imprimibles): 100 cartillas en total. Para la demostración bastan las hojas 1 a 5. |
 | Algo con texto grande | Para "Lee tu mundo": una caja de cereal, una botella con etiqueta o una palabra escrita grande con plumón en una hoja. Para el modo lector: imprime [`Cartillas_Imprimibles/Letrero_Ruta57.png`](../Cartillas_Imprimibles/Letrero_Ruta57.png) (letrero de camión "RUTA 57 INDIOS VERDES", hoja horizontal). |
 | Cable USB (opcional) | Para pasar el APK de la PC al teléfono. |
 
 ## 2. Imprimir las cartillas
 
-1. Abre cada imagen `Hoja_1.png` … `Hoja_5.png`.
+1. Abre cada imagen `Hoja_1.png` … `Hoja_25.png` (o solo las que vayas a usar).
 2. Imprime en **tamaño real / escala 100 %** (no elijas "ajustar a la página"). Las hojas son A4; en papel carta también salen bien a 100 %, solo se recorta un poco el margen blanco.
 3. Comprueba con una regla: **cada cartilla debe medir 9 cm de ancho**. La app calcula la distancia con esa medida.
 4. Recorta por la línea gris. Si puedes, pégalas sobre cartulina para que queden planas. Mejor en papel mate (el brillo estorba a la cámara).
@@ -27,9 +27,10 @@ Qué cartillas trae cada hoja:
 | Hoja 2 | U, MA, ME, MI |
 | Hoja 3 | PA, PE, SA, SO |
 | Hoja 4 | LA, LU, TA, MA (2ª copia) |
-| Hoja 5 | PA (2ª copia) |
+| Hoja 5 | PA (2ª copia), MO, MU, PI |
+| Hojas 6 a 25 | El resto de las sílabas, en el orden de `Herramientas/silabas.txt` |
 
-Con esas 17 cartillas se pueden formar 19 palabras: MAMÁ, PAPÁ, MASA, SALA, PALA, MALA, TAPA, PATA, LATA, MATA, MESA, PESO, SOPA, LUPA, MAPA, PASA, SOLA, OSO, ASA. Alcanzan de sobra para la demostración.
+Con las primeras 17 cartillas (hojas 1 a 5) se pueden formar estas palabras: MAMÁ, PAPÁ, MASA, SALA, PALA, MALA, TAPA, PATA, LATA, MATA, MESA, PESO, SOPA, LUPA, MAPA, PASA, SOLA, OSO, ASA. Alcanzan de sobra para la demostración.
 
 ## 3. Instalar la app en el teléfono
 

@@ -1,6 +1,6 @@
-<#
+﻿<#
 .SYNOPSIS
-Genera las 15 cartillas de LetrAR.
+Genera las cartillas de LetrAR (las sílabas están en Herramientas\silabas.txt, una por renglón).
 Entradas: ninguna (la lista de sílabas está abajo).
 Salidas: Assets\LetrAR\Resources\Cartillas\<SILABA>.png (imagen que usa Vuforia como Image Target)
          Cartillas_Imprimibles\Hoja_N.png (hojas A4 a 300 ppp, 4 cartillas de 9 x 12 cm por hoja)
@@ -12,7 +12,9 @@ $salidaTargets = Join-Path $raiz "Assets\LetrAR\Resources\Cartillas"
 $salidaHojas = Join-Path $raiz "Cartillas_Imprimibles"
 New-Item -ItemType Directory -Force $salidaTargets, $salidaHojas | Out-Null
 
-$silabas = @("A","E","I","O","U","MA","ME","MI","PA","PE","SA","SO","LA","LU","TA","MA_2","PA_2")
+# El orden importa: cada cartilla usa una semilla según su lugar en la lista, así las que ya se
+# imprimieron no cambian al agregar cartillas nuevas al final.
+$silabas = @(Get-Content (Join-Path $PSScriptRoot "silabas.txt") -Encoding UTF8 | Where-Object { $_.Trim() -ne "" } | ForEach-Object { $_.Trim() })
 $colores = @(
     [System.Drawing.Color]::FromArgb(20,20,20),
     [System.Drawing.Color]::FromArgb(200,30,40),
@@ -56,7 +58,7 @@ function New-Cartilla([string]$silaba, [int]$semilla) {
     $lapiz = New-Object System.Drawing.Pen ([System.Drawing.Color]::Black), 14
     $g.DrawRectangle($lapiz, $caja)
 
-    $tam = if ($silaba.Length -eq 1) { 400 } else { 300 }
+    $tam = if ($silaba.Length -eq 1) { 400 } elseif ($silaba.Length -eq 2) { 300 } else { 230 }
     $fuente = New-Object System.Drawing.Font "Arial Black", $tam, ([System.Drawing.FontStyle]::Bold), ([System.Drawing.GraphicsUnit]::Pixel)
     $formato = New-Object System.Drawing.StringFormat
     $formato.Alignment = 'Center'; $formato.LineAlignment = 'Center'
@@ -68,27 +70,25 @@ function New-Cartilla([string]$silaba, [int]$semilla) {
     return $bmp
 }
 
-$cartillas = @()
-for ($i = 0; $i -lt $silabas.Count; $i++) {
-    $bmp = New-Cartilla ($silabas[$i] -split '_')[0] (1000 + $i * 37)
-    $chica = New-Object System.Drawing.Bitmap $bmp, 600, 800
-    $chica.Save((Join-Path $salidaTargets "$($silabas[$i]).png"), [System.Drawing.Imaging.ImageFormat]::Png)
-    $chica.Dispose()
-    $cartillas += $bmp
-}
-
+# Se dibuja hoja por hoja (4 cartillas) para no tener 100 imágenes grandes en memoria.
 $hojaAncho = 2480; $hojaAlto = 3508
 $margenX = [int](($hojaAncho - 2 * $ancho) / 3); $margenY = [int](($hojaAlto - 2 * $alto) / 3)
 $pagina = 1
-for ($i = 0; $i -lt $cartillas.Count; $i += 4) {
+for ($i = 0; $i -lt $silabas.Count; $i += 4) {
     $hoja = New-Object System.Drawing.Bitmap $hojaAncho, $hojaAlto
     $hoja.SetResolution(300, 300)
     $g = [System.Drawing.Graphics]::FromImage($hoja)
     $g.Clear([System.Drawing.Color]::White)
-    for ($j = 0; $j -lt 4 -and ($i + $j) -lt $cartillas.Count; $j++) {
+    for ($j = 0; $j -lt 4 -and ($i + $j) -lt $silabas.Count; $j++) {
+        $k = $i + $j
+        $bmp = New-Cartilla ($silabas[$k] -split '_')[0] (1000 + $k * 37)
+        $chica = New-Object System.Drawing.Bitmap $bmp, 600, 800
+        $chica.Save((Join-Path $salidaTargets "$($silabas[$k]).png"), [System.Drawing.Imaging.ImageFormat]::Png)
+        $chica.Dispose()
         $col = $j % 2; $fila = [math]::Floor($j / 2)
         $x = $margenX + $col * ($ancho + $margenX); $y = $margenY + $fila * ($alto + $margenY)
-        $g.DrawImage($cartillas[$i + $j], $x, $y, $ancho, $alto)
+        $g.DrawImage($bmp, $x, $y, $ancho, $alto)
+        $bmp.Dispose()
         $guia = New-Object System.Drawing.Pen ([System.Drawing.Color]::LightGray), 2
         $guia.DashStyle = 'Dash'
         $g.DrawRectangle($guia, $x - 15, $y - 15, $ancho + 30, $alto + 30)
@@ -98,5 +98,4 @@ for ($i = 0; $i -lt $cartillas.Count; $i += 4) {
     $hoja.Dispose()
     $pagina++
 }
-$cartillas | ForEach-Object { $_.Dispose() }
 "Cartillas: $($silabas.Count). Hojas: $($pagina - 1)."

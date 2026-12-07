@@ -1,11 +1,12 @@
-using LetrAR.Core;
+﻿using LetrAR.Core;
 using UnityEngine;
 
 namespace LetrAR
 {
     /// <summary>
-    /// Contenido 3D que aparece sobre una cartilla: la figura de la palabra ejemplo (o un modelo de
-    /// Resources/Modelos/&lt;figura&gt; si existe), la sílaba flotando y una animación suave.
+    /// Contenido 3D que aparece sobre una cartilla: el modelo de la palabra ejemplo (Resources/Modelos/&lt;figura&gt;,
+    /// modelos low poly de Poly Pizza importados con glTFast) o, si no hay modelo, una figura hecha con
+    /// primitivas; la sílaba flotando y una animación suave.
     /// </summary>
     public class ContenidoCartilla : MonoBehaviour
     {
@@ -28,15 +29,16 @@ namespace LetrAR
             GameObject fig;
             if (prefab != null)
             {
-                fig = Instantiate(prefab, raiz.transform);
-                fig.transform.localScale = Vector3.one * ancho * 0.6f;
+                fig = Normalizar(Instantiate(prefab), ancho * 0.7f);
+                fig.transform.SetParent(raiz.transform, false);
+                fig.transform.localPosition = new Vector3(0, ancho * 0.03f, 0);
             }
             else
             {
                 fig = FiguraBasica(c, ancho);
                 fig.transform.SetParent(raiz.transform, false);
+                fig.transform.localPosition = new Vector3(0, ancho * 0.45f, 0);
             }
-            fig.transform.localPosition = new Vector3(0, ancho * 0.45f, 0);
             comp.figura = fig.transform;
 
             var texto = CrearTexto(c.Silaba, raiz.transform, ancho * 0.25f, new Color(1f, 1f, 1f));
@@ -65,12 +67,42 @@ namespace LetrAR
             tm.fontStyle = FontStyle.Bold;
             tm.color = color;
             var sombra = Object.Instantiate(go, go.transform);
-            Object.Destroy(sombra.GetComponent<MirarCamara>());
+            Quitar(sombra.GetComponent<MirarCamara>());
             var tmS = sombra.GetComponent<TextMesh>();
             tmS.color = Color.black;
             sombra.transform.localPosition = new Vector3(0.6f, -0.6f, 0.3f);
             sombra.transform.localScale = Vector3.one;
             return tm;
+        }
+
+        /// <summary>
+        /// Cada modelo viene de un autor distinto, con su propia escala y origen. Lo mete en un contenedor
+        /// que lo deja centrado, apoyado en la cartilla y con su lado más grande del tamaño indicado.
+        /// También detiene sus animaciones (algunos animales traen varias y la primera no siempre es la buena).
+        /// Entradas: instancia del modelo y tamaño en metros. Salida: contenedor.
+        /// </summary>
+        /// <summary>Destruye un objeto en Play o en el editor (las fotos de revisión se toman sin entrar a Play).</summary>
+        static void Quitar(Object o)
+        {
+            if (o == null) return;
+            if (Application.isPlaying) Destroy(o); else DestroyImmediate(o);
+        }
+
+        static GameObject Normalizar(GameObject modelo, float tam)
+        {
+            foreach (var a in modelo.GetComponentsInChildren<Animation>()) { a.playAutomatically = false; a.Stop(); }
+            foreach (var a in modelo.GetComponentsInChildren<Animator>()) a.enabled = false;
+            foreach (var col in modelo.GetComponentsInChildren<Collider>()) Quitar(col);
+            modelo.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+            var renders = modelo.GetComponentsInChildren<Renderer>();
+            var b = renders.Length > 0 ? renders[0].bounds : new Bounds(Vector3.zero, Vector3.one);
+            foreach (var r in renders) b.Encapsulate(r.bounds);
+            var contenedor = new GameObject("Modelo");
+            modelo.transform.SetParent(contenedor.transform, false);
+            modelo.transform.localPosition = new Vector3(-b.center.x, -b.min.y, -b.center.z);
+            float mayor = Mathf.Max(b.size.x, b.size.y, b.size.z);
+            contenedor.transform.localScale = Vector3.one * (mayor > 0.0001f ? tam / mayor : 1f);
+            return contenedor;
         }
 
         static GameObject FiguraBasica(Cartilla c, float ancho)
@@ -128,7 +160,7 @@ namespace LetrAR
         static GameObject Primitiva(PrimitiveType t, Transform padre, Color color, Vector3 pos, Vector3 escala, Quaternion? rot = null)
         {
             var go = GameObject.CreatePrimitive(t);
-            Destroy(go.GetComponent<Collider>());
+            Quitar(go.GetComponent<Collider>());
             go.transform.SetParent(padre, false);
             go.transform.localPosition = pos;
             go.transform.localScale = escala;
