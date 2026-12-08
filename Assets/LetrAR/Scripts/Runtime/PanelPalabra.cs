@@ -13,14 +13,11 @@ namespace LetrAR
     /// </summary>
     public class PanelPalabra : MonoBehaviour
     {
-        static readonly Color[] Colores =
-        {
-            new Color(0.10f, 0.45f, 0.85f), new Color(0.85f, 0.20f, 0.22f), new Color(0.15f, 0.65f, 0.30f),
-            new Color(0.95f, 0.55f, 0.10f), new Color(0.55f, 0.25f, 0.80f),
-        };
+        static Color[] Colores => EstiloUI.Colores;
         static readonly Color Apagado = new Color(0.80f, 0.82f, 0.86f);
 
-        RectTransform caja, fila, marco;
+        RectTransform caja, fila, marco, puntos;
+        float pop = 1f;
         RawImage figura;
         Text frase;
         Sprite redondo;
@@ -30,14 +27,7 @@ namespace LetrAR
         /// <summary>Crea el panel (oculto). Salida: componente.</summary>
         public static PanelPalabra Crear()
         {
-            var go = new GameObject("PanelPalabra", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-            var canvas = go.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 20;
-            var esc = go.GetComponent<CanvasScaler>();
-            esc.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            esc.referenceResolution = new Vector2(1080, 1920);
-            esc.matchWidthOrHeight = 0.5f;
+            var go = EstiloUI.Lienzo("PanelPalabra", 20);
             var p = go.AddComponent<PanelPalabra>();
             p.Armar();
             p.Ocultar();
@@ -46,8 +36,8 @@ namespace LetrAR
 
         void Armar()
         {
-            fuente = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            redondo = SpriteRedondo();
+            fuente = EstiloUI.Fuente;
+            redondo = EstiloUI.Redondo;
 
             caja = Rect("Caja", transform, new Vector2(0.5f, 0f), new Vector2(0, 60), new Vector2(1020, 330));
             caja.pivot = new Vector2(0.5f, 0f);
@@ -61,7 +51,7 @@ namespace LetrAR
             figura = Rect("Figura", marco, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(250, 250)).gameObject.AddComponent<RawImage>();
             figura.raycastTarget = false;
 
-            fila = Rect("Silabas", caja, new Vector2(0.5f, 0.5f), new Vector2(20, 45), new Vector2(560, 160));
+            fila = Rect("Silabas", caja, new Vector2(0.5f, 0.5f), new Vector2(40, 45), new Vector2(500, 160));
             var h = fila.gameObject.AddComponent<HorizontalLayoutGroup>();
             h.spacing = 14; h.childAlignment = TextAnchor.MiddleCenter;
             h.childControlWidth = h.childControlHeight = true;
@@ -81,17 +71,54 @@ namespace LetrAR
             var icono = Rect("Icono", rtBoton, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(100, 100)).gameObject.AddComponent<RawImage>();
             icono.texture = Resources.Load<Texture2D>("Iconos/voz");
             icono.raycastTarget = false;
+
+            // Puntitos del carrusel, en la orilla de arriba del panel.
+            puntos = Rect("Puntos", caja, new Vector2(0.5f, 1f), new Vector2(40, -22), new Vector2(400, 30));
+            var hp = puntos.gameObject.AddComponent<HorizontalLayoutGroup>();
+            hp.spacing = 18; hp.childAlignment = TextAnchor.MiddleCenter;
+            hp.childControlWidth = hp.childControlHeight = false;
+        }
+
+        void Update()
+        {
+            // Pequeño "pop" cada vez que cambia lo que se muestra.
+            if (pop >= 1f) return;
+            pop = Mathf.Min(1f, pop + Time.deltaTime / 0.25f);
+            float k = 1f - Mathf.Pow(1f - pop, 3f);
+            caja.localScale = Vector3.one * Mathf.Lerp(0.9f, 1f, k);
+        }
+
+        void Puntos(int indice, int total)
+        {
+            if (puntos.childCount != (total > 1 ? total : 0))
+            {
+                foreach (Transform t in puntos) { t.gameObject.SetActive(false); Destroy(t.gameObject); }
+                for (int i = 0; total > 1 && i < total; i++)
+                {
+                    var img = Rect("Punto", puntos, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(22, 22)).gameObject.AddComponent<Image>();
+                    img.sprite = EstiloUI.Circulo; img.raycastTarget = false;
+                }
+            }
+            for (int i = 0; i < puntos.childCount; i++)
+            {
+                var img = puntos.GetChild(i).GetComponent<Image>();
+                img.color = i == indice ? Colores[0] : EstiloUI.Gris;
+                img.rectTransform.sizeDelta = Vector2.one * (i == indice ? 26 : 20);
+            }
         }
 
         /// <summary>
         /// Muestra una sola tarjeta: la palabra ejemplo con su primera sílaba de color y la frase "ma... de mano".
         /// Entrada: cartilla vista.
         /// </summary>
-        public void MostrarCartilla(Cartilla c)
+        /// Entradas: cartilla vista y, si hay carrusel, cuál va (índice) de cuántas (total).
+        public void MostrarCartilla(Cartilla c, int indice = -1, int total = 0)
         {
             if (c == null) return;
+            Puntos(indice, total);
             string k = "c:" + c.Silaba;
             if (k == clave && caja.gameObject.activeSelf) return;
+            if (!caja.gameObject.activeSelf || clave != null) pop = 0f;
             clave = k;
             decir = c.Frase;
             var silabas = SilabasDe(c.Palabra);
@@ -115,14 +142,18 @@ namespace LetrAR
         /// </summary>
         public void MostrarPalabra(string palabra, IList<string> silabas)
         {
+            Puntos(-1, 0);
             string k = "p:" + palabra;
             if (k == clave && caja.gameObject.activeSelf) return;
+            pop = 0f;
             clave = k;
             decir = palabra;
             Pintar(silabas.Select(s => s.ToUpperInvariant()).ToList(), silabas.Count);
             frase.text = $"¡Formaste {palabra}!";
             var c = Catalogo.Cartillas.FirstOrDefault(x => SinAcentos(x.Palabra.ToUpperInvariant()) == SinAcentos(palabra.ToUpperInvariant()));
-            PonerFigura(c?.Figura);
+            // Si ninguna tarjeta es de esa palabra, se busca un modelo con el nombre de la palabra (p. ej. gato).
+            string figura = c?.Figura ?? SinAcentos(palabra.ToUpperInvariant()).ToLowerInvariant();
+            PonerFigura(figura);
             caja.gameObject.SetActive(true);
         }
 
@@ -139,7 +170,7 @@ namespace LetrAR
             figura.texture = tex;
             marco.gameObject.SetActive(tex != null);
             // Sin figura, las sílabas y la frase se recorren a la izquierda para quedar centradas.
-            float x = tex != null ? 20 : -90;
+            float x = tex != null ? 40 : -90;
             fila.anchoredPosition = new Vector2(x, fila.anchoredPosition.y);
             frase.rectTransform.anchoredPosition = new Vector2(x, frase.rectTransform.anchoredPosition.y);
         }
@@ -148,7 +179,8 @@ namespace LetrAR
         {
             foreach (Transform t in fila) Destroy(t.gameObject);
             int total = silabas.Sum(s => s.Length);
-            int letra = total > 8 ? 70 : 96;
+            // Que quepan entre la figura y la bocina: más letras, sílabas más chicas.
+            int letra = total > 8 ? 60 : total > 6 ? 68 : total > 4 ? 78 : 96;
             for (int i = 0; i < silabas.Count; i++)
             {
                 var chip = new GameObject("Silaba_" + silabas[i], typeof(RectTransform), typeof(Image), typeof(LayoutElement));
@@ -178,7 +210,8 @@ namespace LetrAR
             return s.Select(x => x.ToUpperInvariant()).ToList();
         }
 
-        static string SinAcentos(string s) => s
+        /// <summary>Quita acentos y la tilde de la Ñ (en mayúsculas). Entrada: "MAMÁ". Salida: "MAMA".</summary>
+        public static string SinAcentos(string s) => s
             .Replace('Á', 'A').Replace('É', 'E').Replace('Í', 'I').Replace('Ó', 'O').Replace('Ú', 'U').Replace('Ü', 'U').Replace('Ñ', 'N');
 
         static RectTransform Rect(string nombre, Transform padre, Vector2 ancla, Vector2 pos, Vector2 tam)
@@ -190,25 +223,6 @@ namespace LetrAR
             rt.anchoredPosition = pos;
             rt.sizeDelta = tam;
             return rt;
-        }
-
-        /// <summary>Sprite de rectángulo con esquinas redondas, con bordes para estirarse sin deformarse.</summary>
-        static Sprite SpriteRedondo()
-        {
-            const int n = 96, r = 40;
-            var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
-            var px = new Color32[n * n];
-            for (int y = 0; y < n; y++)
-            for (int x = 0; x < n; x++)
-            {
-                float cx = Mathf.Clamp(x + 0.5f, r, n - r), cy = Mathf.Clamp(y + 0.5f, r, n - r);
-                float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(cx, cy));
-                byte a = (byte)(Mathf.Clamp01(r - d + 0.5f) * 255);
-                px[y * n + x] = new Color32(255, 255, 255, a);
-            }
-            tex.SetPixels32(px);
-            tex.Apply();
-            return Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), 100, 0, SpriteMeshType.FullRect, new Vector4(r, r, r, r));
         }
     }
 }

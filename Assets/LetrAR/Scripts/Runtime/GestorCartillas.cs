@@ -37,6 +37,14 @@ namespace LetrAR
         List<string> silabasEnPanel;
         float proximaRevision;
         float ocultarPanel;
+        int indiceCarrusel;
+        float cambioCarrusel;
+        List<Estado> ordenPalabra;
+        readonly Dictionary<string, ContenidoCartilla> modelosPalabra = new Dictionary<string, ContenidoCartilla>();
+        ContenidoCartilla modeloActivo;
+
+        // Cada cuánto cambia la tarjeta del panel cuando hay varias a la vista y la voz ya terminó.
+        [SerializeField] float segundosCarrusel = 3f;
 
         void Start()
         {
@@ -60,7 +68,7 @@ namespace LetrAR
                 if (cartilla == null) continue;
                 var target = VuforiaBehaviour.Instance.ObserverFactory.CreateImageTarget(imagen, anchoImpresoMetros, imagen.name);
                 var estado = new Estado { Target = target, Silaba = silaba };
-                estado.Contenido = ContenidoCartilla.Crear(target.transform, cartilla, anchoImpresoMetros);
+                estado.Contenido = ContenidoCartilla.Crear(target.transform, cartilla, anchoImpresoMetros, imagen);
                 estado.Contenido.gameObject.SetActive(false);
                 target.OnTargetStatusChanged += (_, s) => CambioDeEstado(estado, s);
                 estados.Add(estado);
@@ -93,6 +101,7 @@ namespace LetrAR
                 foreach (var e in estados) e.Contenido.gameObject.SetActive(false);
                 panel.Ocultar();
                 ultimaPalabra = palabraEnPanel = null;
+                MostrarModeloPalabra(null);
                 return;
             }
             foreach (var e in estados)
@@ -109,11 +118,57 @@ namespace LetrAR
                 RevisarCombinacion();
             }
             ActualizarPanel();
+            ActualizarModeloPalabra();
         }
 
         /// <summary>
-        /// Panel de abajo: si las tarjetas forman palabra, la palabra; si no, la última tarjeta que apareció
-        /// ("o de oso"). Se queda un momento después de quitar la tarjeta para que no parpadee.
+        /// Con una palabra formada, su modelo 3D (si existe, p. ej. Modelos/mano) aparece en medio de las tarjetas
+        /// y se esconden las figuras de cada tarjeta para que no se amontonen; quedan sus sílabas.
+        /// </summary>
+        void ActualizarModeloPalabra()
+        {
+            var modelo = palabraEnPanel != null ? ModeloDe(palabraEnPanel) : null;
+            MostrarModeloPalabra(modelo);
+            foreach (var e in estados) e.Contenido.MostrarFigura(modelo == null);
+            if (modelo == null || ordenPalabra == null || ordenPalabra.Count == 0) return;
+            var centro = ordenPalabra.Aggregate(Vector3.zero, (acc, e) => acc + e.Target.transform.position) / ordenPalabra.Count;
+            modelo.transform.SetPositionAndRotation(centro, ordenPalabra[0].Target.transform.rotation);
+        }
+
+        void MostrarModeloPalabra(ContenidoCartilla modelo)
+        {
+            if (modeloActivo == modelo) return;
+            if (modeloActivo != null) modeloActivo.gameObject.SetActive(false);
+            modeloActivo = modelo;
+            if (modeloActivo != null) modeloActivo.gameObject.SetActive(true);
+        }
+
+        /// <summary>
+        /// Busca (y crea la primera vez) el modelo de una palabra formada. Entrada: palabra ("mamá").
+        /// Salida: contenido 3D, o null si no hay modelo con ese nombre.
+        /// </summary>
+        ContenidoCartilla ModeloDe(string palabra)
+        {
+            string nombre = PanelPalabra.SinAcentos(palabra.ToUpperInvariant()).ToLowerInvariant();
+            if (modelosPalabra.TryGetValue(nombre, out var hecho)) return hecho;
+            ContenidoCartilla nuevo = null;
+            if (Resources.Load<GameObject>("Modelos/" + nombre) != null)
+            {
+                var c = new Cartilla { Silaba = palabra.ToUpperInvariant(), Palabra = palabra, Figura = nombre };
+                nuevo = ContenidoCartilla.Crear(transform, c, anchoImpresoMetros * 1.5f);
+                nuevo.gameObject.SetActive(false);
+            }
+            modelosPalabra[nombre] = nuevo;
+            return nuevo;
+        }
+
+        /// <summary>
+        /// Panel de abajo:
+        /// - si las tarjetas forman palabra, la palabra;
+        /// - si hay una tarjeta, o la voz todavía está diciendo las tarjetas, la última que apareció ("o de oso");
+        /// - si hay varias y la voz ya terminó de decirlas, carrusel: cada 3 s pasa a la siguiente tarjeta,
+        ///   de izquierda a derecha, con puntitos que dicen cuál va.
+        /// Se queda un momento después de quitar las tarjetas para que no parpadee.
         /// </summary>
         void ActualizarPanel()
         {
@@ -123,16 +178,31 @@ namespace LetrAR
                 ocultarPanel = Time.time + 1.5f;
                 return;
             }
-            var ultima = estados.Where(e => e.Visible).OrderByDescending(e => e.Aparecio).FirstOrDefault();
-            if (ultima != null)
+            var visibles = estados.Where(e => e.Visible).ToList();
+            if (visibles.Count == 0)
             {
+                if (Time.time > ocultarPanel) panel.Ocultar();
+                return;
+            }
+            ocultarPanel = Time.time + 1.5f;
+            var cam = Camera.main;
+            var orden = cam != null ? visibles.OrderBy(e => cam.WorldToViewportPoint(e.Target.transform.position).x).ToList() : visibles;
+            var ultima = visibles.OrderByDescending(e => e.Aparecio).First();
+            bool carrusel = orden.Count >= 2 && !Voz.Instancia.Hablando && Time.time - ultima.Aparecio > 1.5f;
+            if (!carrusel)
+            {
+                indiceCarrusel = orden.IndexOf(ultima);
+                cambioCarrusel = Time.time + segundosCarrusel;
                 panel.MostrarCartilla(Catalogo.Buscar(ultima.Silaba));
-                ocultarPanel = Time.time + 1.5f;
+                return;
             }
-            else if (Time.time > ocultarPanel)
+            if (Time.time >= cambioCarrusel)
             {
-                panel.Ocultar();
+                indiceCarrusel++;
+                cambioCarrusel = Time.time + segundosCarrusel;
             }
+            indiceCarrusel = ((indiceCarrusel % orden.Count) + orden.Count) % orden.Count;
+            panel.MostrarCartilla(Catalogo.Buscar(orden[indiceCarrusel].Silaba), indiceCarrusel, orden.Count);
         }
 
         void RevisarCombinacion()
@@ -154,13 +224,17 @@ namespace LetrAR
 
             palabraEnPanel = palabra;
             silabasEnPanel = ordenadas.Select(e => e.Silaba).ToList();
+            ordenPalabra = ordenadas;
 
             if (palabra == ultimaPalabra) return;
             ultimaPalabra = palabra;
             string deletreo = string.Join("... ", ordenadas.Select(e => e.Silaba.ToLowerInvariant()));
             Voz.Instancia.Decir($"{deletreo}... {palabra}");
             if (AppLetrAR.Instancia.Progreso.RegistrarPalabra(palabra))
+            {
+                Sonidos.Ding();
                 Voz.Instancia.Decir("¡Formaste una palabra nueva!", true);
+            }
         }
     }
 }

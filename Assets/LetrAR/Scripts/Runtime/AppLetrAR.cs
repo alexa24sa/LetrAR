@@ -52,6 +52,9 @@ namespace LetrAR
             Progreso = new Progreso(Path.Combine(Application.persistentDataPath, "progreso.txt"));
             Application.targetFrameRate = 30;
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
+            // Inicio y logros se arreglan por código (la escena solo trae los botones).
+            panelInicio.AddComponent<DecoradoInicio>();
+            panelProgreso.AddComponent<PantallaLogros>();
             VuforiaApplication.Instance.OnVuforiaInitialized += error =>
             {
                 SinAR = error != VuforiaInitError.NONE;
@@ -105,13 +108,16 @@ namespace LetrAR
         }
 
         /// <summary>
-        /// Registra una sílaba aprendida y anuncia las insignias nuevas.
+        /// Registra una sílaba aprendida y anuncia las medallas nuevas (aviso con sonido de logro y voz).
         /// Entrada: sílaba. Salida: ninguna.
         /// </summary>
         public void Aprender(string silaba)
         {
-            foreach (var _ in Progreso.RegistrarSilaba(silaba))
-                Voz.Instancia.Decir("¡Muy bien! Ganaste una medalla.", true);
+            foreach (var medalla in Progreso.RegistrarSilaba(silaba))
+            {
+                AvisoLogro.Mostrar(medalla);
+                Voz.Instancia.Decir($"¡Desbloqueaste un nuevo logro! Ganaste la medalla: {Medallas.Nombre(medalla)}.", true);
+            }
         }
 
         void AnunciarProgreso()

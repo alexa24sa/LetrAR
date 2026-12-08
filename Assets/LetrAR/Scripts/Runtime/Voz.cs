@@ -74,6 +74,29 @@ namespace LetrAR
 #endif
         }
 
+        float revisado = -1f;
+        bool hablando;
+
+        /// <summary>
+        /// True mientras la voz está diciendo algo (o tiene frases en cola). Se consulta a Android cuando mucho
+        /// cuatro veces por segundo. En el editor siempre es false.
+        /// </summary>
+        public bool Hablando
+        {
+            get
+            {
+                if (pendientes.Count > 0) return true;
+#if UNITY_ANDROID && !UNITY_EDITOR
+                if (Time.unscaledTime - revisado > 0.25f)
+                {
+                    revisado = Time.unscaledTime;
+                    try { hablando = lista && tts.Call<bool>("isSpeaking"); } catch { hablando = false; }
+                }
+#endif
+                return hablando;
+            }
+        }
+
         /// <summary>Repite la última frase dicha.</summary>
         public void Repetir() => Decir(ultimaFrase);
 

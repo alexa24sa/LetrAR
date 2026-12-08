@@ -117,22 +117,40 @@ namespace LetrAR.Editor
             ColocarCartilla("PA", new Vector3(0.0f, 0, 0.15f), false, 3);
             yield return Foto("01_inicio");
 
-            // 2. Cartillas: una tarjeta.
+            // 2. Cartillas: una tarjeta, con el panel de abajo. Sin Vuforia no hay targets, así que el panel se
+            // llena a mano (GestorCartillas se apaga para que no lo esconda).
             LimpiarMesa();
             app.Ir(Pantalla.Cartillas);
-            ColocarCartilla("MA", new Vector3(0, 0, 0.05f), true, 0);
+            yield return null;
+            FindAnyObjectByType<GestorCartillas>().enabled = false;
+            var panel = FindAnyObjectByType<PanelPalabra>();
+            ColocarCartilla("O", new Vector3(0, 0, 0.05f), true, 0);
+            panel.MostrarCartilla(Catalogo.Buscar("O"));
             yield return new WaitForSeconds(0.6f);
             yield return Foto("02_cartilla");
 
-            // 3. Cartillas: dos tarjetas forman una palabra (igual que GestorCartillas).
+            // 2b. Cuatro tarjetas de una hoja: carrusel en el panel (va en la segunda).
+            LimpiarMesa();
+            ColocarCartilla("A", new Vector3(-0.05f, 0, 0.11f), true, 0);
+            ColocarCartilla("E", new Vector3(0.05f, 0, 0.11f), true, 0);
+            ColocarCartilla("I", new Vector3(-0.05f, 0, -0.02f), true, 0);
+            ColocarCartilla("O", new Vector3(0.05f, 0, -0.02f), true, 0);
+            panel.MostrarCartilla(Catalogo.Buscar("E"), 1, 4);
+            yield return new WaitForSeconds(0.6f);
+            yield return Foto("02b_carrusel");
+
+            // 3. Dos tarjetas forman una palabra: aparece el modelo de la palabra entre las dos (igual que GestorCartillas).
             LimpiarMesa();
             var ma = ColocarCartilla("MA", new Vector3(-0.05f, 0, 0.05f), true, 0);
-            var sa = ColocarCartilla("SA", new Vector3(0.05f, 0, 0.05f), true, 0);
-            var etiqueta = ContenidoCartilla.CrearTexto(Silabificador.DividirConGuiones("MASA"), mesa.transform, 0.02f, Color.white);
-            etiqueta.transform.position = (ma.position + sa.position) / 2f + Vector3.up * 0.09f * 1.3f;
-            etiqueta.transform.rotation = Quaternion.LookRotation(etiqueta.transform.position - cam.transform.position, cam.transform.up);
+            var no = ColocarCartilla("NO", new Vector3(0.05f, 0, 0.05f), true, 0);
+            foreach (var c in mesa.GetComponentsInChildren<ContenidoCartilla>()) c.MostrarFigura(false);
+            var modelo = ContenidoCartilla.Crear(mesa.transform, new LetrAR.Core.Cartilla { Silaba = "MANO", Palabra = "mano", Figura = "mano" }, 0.09f * 1.5f);
+            modelo.transform.position = (ma.position + no.position) / 2f;
+            panel.MostrarPalabra("mano", new[] { "MA", "NO" });
             yield return new WaitForSeconds(0.6f);
             yield return Foto("03_palabra");
+            Destroy(modelo.gameObject);
+            panel.Ocultar();
 
             // 4. Lee tu mundo: letrero de una farmacia.
             Object.Destroy(mesa);
@@ -191,11 +209,17 @@ namespace LetrAR.Editor
 
             // 7. Progreso.
             juego.CancelInvoke();
-            foreach (var s in new[] { "MA", "SA", "PA", "ME", "LU", "TA" }) app.Progreso.RegistrarSilaba(s);
-            app.Progreso.RegistrarPalabra("MASA");
+            foreach (var s in new[] { "A", "E", "I", "O", "U", "MA", "ME", "MI", "MO", "SA", "PA", "LU", "TA", "NO" }) app.Progreso.RegistrarSilaba(s);
+            app.Progreso.RegistrarPalabra("mano");
+            app.Progreso.RegistrarPalabra("masa");
             app.Ir(Pantalla.Progreso);
             yield return new WaitForSeconds(0.5f);
             yield return Foto("11_progreso");
+
+            // 8. Medalla nueva: aviso "¡Nuevo logro!" (con MU se completa la M).
+            app.Aprender("MU");
+            yield return new WaitForSeconds(0.8f);
+            yield return Foto("14_logro");
 
             if (progresoOriginal != null) File.WriteAllText(rutaProgreso, progresoOriginal);
             else if (File.Exists(rutaProgreso)) File.Delete(rutaProgreso);
@@ -261,7 +285,7 @@ namespace LetrAR.Editor
             hoja.transform.localRotation = Quaternion.Euler(90, 0, 0);
             hoja.transform.localScale = new Vector3(0.09f, 0.12f, 1);
             hoja.GetComponent<Renderer>().sharedMaterial = Mat(Color.white, Resources.Load<Texture2D>("Cartillas/" + silaba));
-            if (conContenido) ContenidoCartilla.Crear(objetivo, Catalogo.Buscar(silaba), 0.09f);
+            if (conContenido) ContenidoCartilla.Crear(objetivo, Catalogo.Buscar(silaba), 0.09f, Resources.Load<Texture2D>("Cartillas/" + silaba));
             return objetivo;
         }
 

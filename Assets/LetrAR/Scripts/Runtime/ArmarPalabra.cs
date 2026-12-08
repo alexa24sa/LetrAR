@@ -86,7 +86,7 @@ namespace LetrAR
             if (colocadas.SequenceEqual(objetivo))
             {
                 Voz.Instancia.Decir($"¡Muy bien! {string.Join("... ", objetivo.Select(s => s.ToLowerInvariant()))}... {palabra}.");
-                AppLetrAR.Instancia.Progreso.RegistrarPalabra(palabra);
+                if (AppLetrAR.Instancia.Progreso.RegistrarPalabra(palabra)) Sonidos.Ding();
                 foreach (var s in objetivo) AppLetrAR.Instancia.Aprender(s);
                 AlTerminar?.Invoke();
             }

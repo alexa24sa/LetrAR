@@ -18,13 +18,14 @@ namespace LetrAR
         /// Entradas: transform del target, datos de la cartilla y ancho impreso en metros.
         /// Salida: componente creado (hijo del target).
         /// </summary>
-        public static ContenidoCartilla Crear(Transform padre, Cartilla c, float ancho)
+        public static ContenidoCartilla Crear(Transform padre, Cartilla c, float ancho, Texture2D tarjeta = null)
         {
             var raiz = new GameObject($"Contenido_{c.Silaba}");
             raiz.transform.SetParent(padre, false);
             var comp = raiz.AddComponent<ContenidoCartilla>();
             comp.fase = Random.value * 6f;
             comp.ancho = ancho;
+            if (tarjeta != null) TarjetaFija(raiz.transform, tarjeta, ancho);
 
             var prefab = Resources.Load<GameObject>($"Modelos/{c.Figura}");
             GameObject fig;
@@ -47,6 +48,30 @@ namespace LetrAR
             texto.gameObject.AddComponent<MirarCamara>();
             comp.texto = texto.transform;
             return comp;
+        }
+
+        /// <summary>
+        /// Pone encima de la tarjeta real una copia en 3D (una placa con grosor y la imagen arriba) que no se mueve;
+        /// el modelo flota sobre ella. Así se ve que la tarjeta "salió" del papel.
+        /// Entradas: padre (sobre el target), imagen de la tarjeta y ancho impreso en metros.
+        /// </summary>
+        static void TarjetaFija(Transform padre, Texture2D imagen, float ancho)
+        {
+            float alto = ancho * imagen.height / imagen.width, grosor = ancho * 0.05f;
+            var placa = Primitiva(PrimitiveType.Cube, padre, new Color(0.93f, 0.93f, 0.95f),
+                new Vector3(0, grosor * 0.5f, 0), new Vector3(ancho, grosor, alto));
+            placa.name = "Tarjeta3D";
+            var cara = Primitiva(PrimitiveType.Quad, placa.transform, Color.white,
+                new Vector3(0, 0.501f, 0), Vector3.one, Quaternion.Euler(90, 0, 0));
+            cara.name = "Imagen";
+            cara.GetComponent<Renderer>().material.mainTexture = imagen;
+        }
+
+        /// <summary>Muestra u oculta la figura y su sílaba. Se usa al formar una palabra que tiene modelo propio.</summary>
+        public void MostrarFigura(bool ver)
+        {
+            if (figura != null && figura.gameObject.activeSelf != ver) figura.gameObject.SetActive(ver);
+            if (texto != null && texto.gameObject.activeSelf != ver) texto.gameObject.SetActive(ver);
         }
 
         /// <summary>
