@@ -51,6 +51,7 @@ La interfaz casi no usa texto: botones grandes con íconos y una voz en español
 - **Realidad aumentada con Vuforia.** En lugar de una base de datos descargada del portal de Vuforia (como en la práctica de la carta con la esfera), las cartillas se registran como *Image Targets* desde código al iniciar la app (`ObserverFactory.CreateImageTarget`). Cada cartilla mide 9 cm de ancho y se pueden rastrear hasta 4 al mismo tiempo.
 - **Armado de palabras.** `GestorCartillas` ordena las cartillas visibles por su posición en la pantalla (de izquierda a derecha), junta sus sílabas y busca si forman una palabra del catálogo.
 - **Reconocimiento de texto (OCR).** Usa Google ML Kit Text Recognition, empaquetado dentro del APK, así que funciona sin internet. Se llama desde Unity por medio de un plugin de Android (`Assets/Plugins/Android/LetrAROcr.androidlib`).
+- **Corrección del OCR.** `Core/Corrector.cs` compara cada palabra con una lista de 40 000 palabras del español y su frecuencia (`Resources/Lexico/palabras_es.txt`). Arregla letras que el OCR confunde por su forma (GRACLAS → GRACIAS, I/L/1, O/0), la Ñ que se pierde (SENOR → SEÑOR) y palabras pegadas (YLE → Y LE). Si la palabra ya existe o es un nombre que no conoce, la deja igual.
 - **Modo lector.** Usa el mismo reconocimiento de texto, pero conserva letras **y números**, ordena las palabras en orden de lectura (renglón por renglón, de izquierda a derecha) y las lee todas en voz alta, sin dividirlas en sílabas.
 - **Separación en sílabas.** `Silabificador` aplica las reglas del español: grupos consonánticos inseparables (pr, bl, tr…), dígrafos (ch, ll, rr), diptongos y hiatos. Tiene 42 pruebas automáticas.
 - **Voz.** Usa el Text-to-Speech de Android en español de México.
@@ -136,7 +137,7 @@ Desde la línea de comandos (con la copia que tiene Android):
 
 ## Pruebas
 
-Automáticas (Test Runner, EditMode): silabificador, catálogo y progreso. En Unity: **Window → General → Test Runner → EditMode → Run All**. O desde la línea de comandos:
+Automáticas (Test Runner, EditMode): silabificador, catálogo, progreso, acomodo de palabras y corrector del OCR. En Unity: **Window → General → Test Runner → EditMode → Run All**. O desde la línea de comandos:
 
 ```powershell
 & "C:\Unity_LetrAR\6000.6.0f1\Editor\Unity.exe" -batchmode -projectPath C:\LetrAR -runTests -testPlatform EditMode -testResults C:\LetrAR\Logs\pruebas.xml
@@ -178,7 +179,7 @@ GUIA_PRESENTACION.md    Guía para la exposición
 | Módulo 2: Lee tu mundo (OCR sin internet; sin AR usa la cámara normal) | Hecho, falta probar en teléfono |
 | Módulo 3: escucha y toca la sílaba + arma la palabra arrastrando | Hecho, falta probar en teléfono |
 | Modo lector (lee letreros con números, para la calle) | Hecho, falta probar en teléfono |
-| Silabificador del español + pruebas | Hecho (46 pruebas pasan en total) |
+| Silabificador del español + pruebas | Hecho (51 pruebas pasan en total) |
 | Progreso (sílabas, palabras, insignias) guardado en el teléfono | Hecho |
 | APK de Android (68 MB, ARM64) | Compilado (no se sube al repositorio) |
 | Trazar la letra con el dedo | Pendiente |
@@ -189,4 +190,5 @@ GUIA_PRESENTACION.md    Guía para la exposición
 - Vuforia Engine: licencia de PTC (clave Basic para desarrollo).
 - Google ML Kit Text Recognition: términos de Google ML Kit.
 - Íconos y cartillas: generados por el equipo con los scripts de `Herramientas/`.
-- Modelos 3D: por ahora ninguno externo; si se agregan, anotar aquí la fuente y la licencia.
+- Modelos 3D: [Poly Pizza](https://poly.pizza), CC-BY 3.0 y CC0; autores en [`Docs/CREDITOS_MODELOS.md`](Docs/CREDITOS_MODELOS.md).
+- Lista de palabras del corrector: [FrequencyWords](https://github.com/hermitdave/FrequencyWords) de Hermit Dave (frecuencias de subtítulos de OpenSubtitles), licencia CC-BY-SA 4.0. Se usan las primeras 40 000 palabras del español.

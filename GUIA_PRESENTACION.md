@@ -28,6 +28,7 @@ Equipo: Bautista Coello Alexandra, Flores Cedillo Rubén Antonio, Mánica Quinte
 | **Íconos de la interfaz** (tarjetas, cámara, estrella, flecha, bocina, trofeo, palomita) | **Los generamos nosotros** con el script `Herramientas/generar_iconos.ps1`. |
 | **Modelos 3D sobre las cartillas** (abeja, mano, pato, gato, casa, pelota…) | **Los descargamos de [Poly Pizza](https://poly.pizza)**, un sitio de modelos low poly gratuitos con licencia CC-BY 3.0 o CC0. Son 98 archivos `.glb` en `Resources/Modelos`, importados con el paquete glTFast. Los autores de cada modelo están en `Docs/CREDITOS_MODELOS.md`. |
 | **Reconocimiento de texto (OCR)** | **Google ML Kit Text Recognition v2**, versión *bundled*: el modelo va dentro del APK y por eso funciona sin internet. |
+| **Corrección del OCR** | Una lista de 40 000 palabras del español con su frecuencia, de **FrequencyWords** (Hermit Dave, CC-BY-SA 4.0). La usamos para corregir lo que el OCR confunde. |
 | **Voz** | El motor **TextToSpeech de Android** que ya trae el teléfono, configurado en español de México. |
 | **Datos de la problemática** | INEGI: Censo 2020 y ENDUTIH 2024. |
 
@@ -128,8 +129,9 @@ VuforiaBehaviour.Instance.ObserverFactory.CreateImageTarget(imagen, 0.09f, nombr
 | `Core/Progreso.cs` | Guarda las sílabas, palabras y medallas en un archivo dentro del teléfono (`Application.persistentDataPath`). Avisa cuando completas un grupo y ganas medalla. |
 | `Runtime/AppLetrAR.cs` | **Navegación**: activa el panel de cada pantalla, dice por voz qué hacer y detecta si Vuforia no pudo iniciar (modo sin AR). |
 | `Runtime/Voz.cs` | Habla usando el TextToSpeech de Android desde C# con `AndroidJavaObject`, en español de México y un poco más lento para que se entienda bien. |
-| `Runtime/GestorCartillas.cs` | **Módulo 1.** Crea los targets de Vuforia. Cuando una tarjeta se detecta (evento `OnTargetStatusChanged`), muestra su figura, dice la sílaba y la registra en el progreso. Cada 0.3 s revisa qué tarjetas se ven, **las ordena por su posición horizontal en la pantalla** (`WorldToViewportPoint(...).x`) y consulta el catálogo para ver si forman una palabra. |
+| `Runtime/GestorCartillas.cs` | **Módulo 1.** Crea los targets de Vuforia. Cuando una tarjeta se detecta (evento `OnTargetStatusChanged`), muestra su figura, dice la sílaba y la registra en el progreso. Cada 0.3 s revisa qué tarjetas se ven, **las ordena por su posición horizontal en la pantalla** (`WorldToViewportPoint(...).x`) y consulta el catálogo para ver si forman una palabra. Solo muestra la figura mientras Vuforia ve la tarjeta de verdad (`TRACKED`); si deja de verla, la quita a los 0.4 s. Antes también la mostraba cuando Vuforia solo la "recordaba" (`EXTENDED_TRACKED`), y al cambiar de tarjeta se quedaban figuras encimadas. |
 | `Runtime/ContenidoCartilla.cs` | Carga el modelo 3D de cada cartilla y lo **normaliza** (`Normalizar`): calcula su caja con los renderers, lo centra, lo apoya sobre la cartilla y lo escala para que su lado más grande sea el 70 % del ancho de la tarjeta, porque cada autor usa otra escala. Lo hace girar y pone la sílaba flotando, siempre mirando a la cámara. |
+| `Core/Corrector.cs` | Corrige el OCR. Para cada palabra prueba cambiar letras que se parecen (I↔L, 1→I, 0→O, 5→S), recuperar Ñ y acentos, y separar dos palabras pegadas; se queda con la opción más común en español. Una palabra que ya existe solo se cambia si la otra forma es 50 veces más común (así SENOR → SEÑOR, pero PAPA se queda). Nombres desconocidos, como una marca, no se tocan. |
 | `Runtime/LeeTuMundo.cs` | **Módulo 2** y **modo lector**. Toma la foto de pantalla (`ScreenCapture`), la envía al plugin de ML Kit y recibe las palabras con su posición (en JSON). Dibuja botones de colores con cada sílaba, acomodados en renglones con `Acomodo`. También maneja el reto y el modo sin AR (`WebCamTexture`). En el modo lector (`soloLeer`) conserva letras y números, ordena las palabras renglón por renglón y de izquierda a derecha (si el texto viene girado, respeta el orden del OCR), y las lee todas sin sílabas ni reto. |
 | `Core/Acomodo.cs` | **Acomoda las palabras en pantalla.** Cada palabra es un grupo de cajas que nunca se parte. Los grupos fluyen en renglones centrados entre los botones de arriba y el botón rojo. Si no caben, se achican hasta un mínimo y luego se quitan las últimas palabras, pero nunca la del reto. Tiene **pruebas automáticas**: nada se sale de la zona, nada se encima y una palabra no se parte en dos renglones. |
 | `Plugins/Android/LetrAROcr.androidlib/OcrLetrAR.java` | Plugin de Android que llama a ML Kit y regresa el resultado a C# por medio de una interfaz (`AndroidJavaProxy`). |
@@ -147,7 +149,7 @@ VuforiaBehaviour.Instance.ObserverFactory.CreateImageTarget(imagen, 0.09f, nombr
 5. **Diptongo:** una vocal débil (i, u) junto a otra vocal se quedan en la misma sílaba: **tien**-da, a-**gua**.
 6. **Hiato:** dos vocales fuertes (a, e, o), o una débil con acento (í, ú), se separan: po-**e**-ta, dí-**a**, pa-**ís**.
 
-Hay **46 pruebas automáticas** en Unity (Test Runner) y todas pasan.
+Hay **51 pruebas automáticas** en Unity (Test Runner) y todas pasan.
 
 ### ¿Por qué funciona sin internet?
 - Vuforia reconoce las imágenes en el teléfono.

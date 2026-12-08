@@ -15,6 +15,9 @@ namespace LetrAR
     {
         [SerializeField] float anchoImpresoMetros = 0.09f;
         [SerializeField] float esperaRepetirSegundos = 4f;
+        // Cuánto se sigue mostrando una cartilla después de dejar de verla de frente. Vuforia la sigue
+        // "recordando" (EXTENDED_TRACKED) aunque ya no esté, y eso dejaba figuras encimadas al cambiar de tarjeta.
+        [SerializeField] float graciaSegundos = 0.4f;
 
         class Estado
         {
@@ -22,6 +25,7 @@ namespace LetrAR
             public string Silaba;
             public bool Visible;
             public float UltimaVez = -100f;
+            public float UltimoVisto = -100f;
             public ContenidoCartilla Contenido;
         }
 
@@ -63,17 +67,18 @@ namespace LetrAR
 
         void CambioDeEstado(Estado e, TargetStatus s)
         {
-            bool visible = s.Status == Status.TRACKED || s.Status == Status.EXTENDED_TRACKED;
+            // Solo cuenta como vista si Vuforia la ve de verdad (TRACKED), no si la "recuerda" (EXTENDED_TRACKED).
+            if (s.Status != Status.TRACKED) return;
             bool enModulo = AppLetrAR.Instancia != null && AppLetrAR.Instancia.Actual == Pantalla.Cartillas;
-            e.Contenido.gameObject.SetActive(visible && enModulo);
-            if (visible && !e.Visible && enModulo && Time.time - e.UltimaVez > esperaRepetirSegundos)
+            if (!e.Visible && enModulo && Time.time - e.UltimaVez > esperaRepetirSegundos)
             {
                 e.UltimaVez = Time.time;
                 var c = Catalogo.Buscar(e.Silaba);
                 Voz.Instancia.Decir(c.Frase, true);
                 AppLetrAR.Instancia.Aprender(e.Silaba);
             }
-            e.Visible = visible;
+            e.UltimoVisto = Time.time;
+            e.Visible = true;
         }
 
         void Update()
@@ -86,7 +91,12 @@ namespace LetrAR
                 ultimaPalabra = null;
                 return;
             }
-            foreach (var e in estados) if (e.Visible && !e.Contenido.gameObject.activeSelf) e.Contenido.gameObject.SetActive(true);
+            foreach (var e in estados)
+            {
+                if (e.Target.TargetStatus.Status == Status.TRACKED) e.UltimoVisto = Time.time;
+                e.Visible = Time.time - e.UltimoVisto <= graciaSegundos;
+                if (e.Contenido.gameObject.activeSelf != e.Visible) e.Contenido.gameObject.SetActive(e.Visible);
+            }
             if (Time.time < proximaRevision) return;
             proximaRevision = Time.time + 0.3f;
             RevisarCombinacion();

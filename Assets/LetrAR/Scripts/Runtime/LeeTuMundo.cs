@@ -183,7 +183,7 @@ namespace LetrAR
             var resp = JsonUtility.FromJson<RespuestaOcr>(json);
             if (soloLeer) { LeerTodo(resp); return; }
             var palabras = (resp?.palabras ?? Array.Empty<PalabraOcr>())
-                .Select(p => new { p, limpia = SoloLetras(p.t) })
+                .SelectMany(p => Corregidor.Corregir(p.t).Select(w => new { p, limpia = SoloLetras(w) }))
                 .Where(p => p.limpia.Length >= 2)
                 .ToList();
             if (palabras.Count == 0) { SinTexto(); return; }
@@ -225,7 +225,7 @@ namespace LetrAR
         void LeerTodo(RespuestaOcr resp)
         {
             var palabras = (resp?.palabras ?? Array.Empty<PalabraOcr>())
-                .Select(p => new { p, limpia = LetrasYNumeros(p.t) })
+                .SelectMany(p => Corregidor.Corregir(p.t).Select(w => new { p, limpia = LetrasYNumeros(w) }))
                 .Where(x => x.limpia.Length > 0)
                 .ToList();
             if (palabras.Count == 0) { SinTexto(); return; }
@@ -334,6 +334,10 @@ namespace LetrAR
             if (foto != null) foto.gameObject.SetActive(false);
             if (captura != null) { Destroy(captura); captura = null; }
         }
+
+        static Corrector corrector;
+        /// <summary>Corrige lo que el OCR confunde (I/L, Ñ/N, palabras pegadas) con la lista de palabras del español.</summary>
+        static Corrector Corregidor => corrector ??= new Corrector(Resources.Load<TextAsset>("Lexico/palabras_es")?.text);
 
         static string SoloLetras(string s)
         {
