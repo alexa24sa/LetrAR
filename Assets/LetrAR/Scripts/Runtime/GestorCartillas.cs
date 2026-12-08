@@ -26,20 +26,23 @@ namespace LetrAR
             public bool Visible;
             public float UltimaVez = -100f;
             public float UltimoVisto = -100f;
+            public float Aparecio = -100f;
             public ContenidoCartilla Contenido;
         }
 
         readonly List<Estado> estados = new List<Estado>();
-        TextMesh etiquetaPalabra;
+        PanelPalabra panel;
         string ultimaPalabra;
+        string palabraEnPanel;
+        List<string> silabasEnPanel;
         float proximaRevision;
+        float ocultarPanel;
 
         void Start()
         {
             VuforiaApplication.Instance.OnVuforiaStarted += CrearTargets;
             if (VuforiaApplication.Instance.IsRunning) CrearTargets();
-            etiquetaPalabra = ContenidoCartilla.CrearTexto("Palabra", null, 0.02f, Color.white);
-            etiquetaPalabra.gameObject.SetActive(false);
+            panel = PanelPalabra.Crear();
         }
 
         void OnDestroy()
@@ -77,6 +80,7 @@ namespace LetrAR
                 Voz.Instancia.Decir(c.Frase, true);
                 AppLetrAR.Instancia.Aprender(e.Silaba);
             }
+            if (!e.Visible) e.Aparecio = Time.time;
             e.UltimoVisto = Time.time;
             e.Visible = true;
         }
@@ -87,45 +91,69 @@ namespace LetrAR
             if (!enModulo)
             {
                 foreach (var e in estados) e.Contenido.gameObject.SetActive(false);
-                etiquetaPalabra.gameObject.SetActive(false);
-                ultimaPalabra = null;
+                panel.Ocultar();
+                ultimaPalabra = palabraEnPanel = null;
                 return;
             }
             foreach (var e in estados)
             {
                 if (e.Target.TargetStatus.Status == Status.TRACKED) e.UltimoVisto = Time.time;
+                bool antes = e.Visible;
                 e.Visible = Time.time - e.UltimoVisto <= graciaSegundos;
+                if (e.Visible && !antes) e.Aparecio = Time.time;
                 if (e.Contenido.gameObject.activeSelf != e.Visible) e.Contenido.gameObject.SetActive(e.Visible);
             }
-            if (Time.time < proximaRevision) return;
-            proximaRevision = Time.time + 0.3f;
-            RevisarCombinacion();
+            if (Time.time >= proximaRevision)
+            {
+                proximaRevision = Time.time + 0.3f;
+                RevisarCombinacion();
+            }
+            ActualizarPanel();
+        }
+
+        /// <summary>
+        /// Panel de abajo: si las tarjetas forman palabra, la palabra; si no, la última tarjeta que apareció
+        /// ("o de oso"). Se queda un momento después de quitar la tarjeta para que no parpadee.
+        /// </summary>
+        void ActualizarPanel()
+        {
+            if (palabraEnPanel != null)
+            {
+                panel.MostrarPalabra(palabraEnPanel, silabasEnPanel);
+                ocultarPanel = Time.time + 1.5f;
+                return;
+            }
+            var ultima = estados.Where(e => e.Visible).OrderByDescending(e => e.Aparecio).FirstOrDefault();
+            if (ultima != null)
+            {
+                panel.MostrarCartilla(Catalogo.Buscar(ultima.Silaba));
+                ocultarPanel = Time.time + 1.5f;
+            }
+            else if (Time.time > ocultarPanel)
+            {
+                panel.Ocultar();
+            }
         }
 
         void RevisarCombinacion()
         {
             var cam = Camera.main;
-            var vistas = estados.Where(e => e.Target.TargetStatus.Status == Status.TRACKED).ToList();
+            var vistas = estados.Where(e => e.Visible).ToList();
             if (vistas.Count < 2 || cam == null)
             {
-                etiquetaPalabra.gameObject.SetActive(false);
-                ultimaPalabra = null;
+                ultimaPalabra = palabraEnPanel = null;
                 return;
             }
             var ordenadas = vistas.OrderBy(e => cam.WorldToViewportPoint(e.Target.transform.position).x).ToList();
             string palabra = Catalogo.Combinar(ordenadas.Select(e => e.Silaba));
             if (palabra == null)
             {
-                etiquetaPalabra.gameObject.SetActive(false);
-                ultimaPalabra = null;
+                ultimaPalabra = palabraEnPanel = null;
                 return;
             }
 
-            var centro = ordenadas.Aggregate(Vector3.zero, (acc, e) => acc + e.Target.transform.position) / ordenadas.Count;
-            etiquetaPalabra.text = Silabificador.DividirConGuiones(palabra.ToUpperInvariant());
-            etiquetaPalabra.transform.position = centro + ordenadas[0].Target.transform.up * anchoImpresoMetros * 1.3f;
-            etiquetaPalabra.transform.rotation = Quaternion.LookRotation(etiquetaPalabra.transform.position - cam.transform.position, cam.transform.up);
-            etiquetaPalabra.gameObject.SetActive(true);
+            palabraEnPanel = palabra;
+            silabasEnPanel = ordenadas.Select(e => e.Silaba).ToList();
 
             if (palabra == ultimaPalabra) return;
             ultimaPalabra = palabra;

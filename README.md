@@ -50,6 +50,7 @@ La interfaz casi no usa texto: botones grandes con íconos y una voz en español
 
 - **Realidad aumentada con Vuforia.** En lugar de una base de datos descargada del portal de Vuforia (como en la práctica de la carta con la esfera), las cartillas se registran como *Image Targets* desde código al iniciar la app (`ObserverFactory.CreateImageTarget`). Cada cartilla mide 9 cm de ancho y se pueden rastrear hasta 4 al mismo tiempo.
 - **Armado de palabras.** `GestorCartillas` ordena las cartillas visibles por su posición en la pantalla (de izquierda a derecha), junta sus sílabas y busca si forman una palabra del catálogo.
+- **Figura de frente y panel de la palabra.** La figura de cada tarjeta se para mirando al celular (no acostada sobre la tarjeta) y se balancea un poco. Abajo de la pantalla sale un panel (`PanelPalabra`) con la miniatura de la figura, la palabra partida en sílabas de colores ("**O** SO — O de oso") y una bocina para volver a oírla. Si juntas tarjetas que forman palabra, el panel muestra la palabra ("**MA** **NO** — ¡Formaste mano!").
 - **Reconocimiento de texto (OCR).** Usa Google ML Kit Text Recognition, empaquetado dentro del APK, así que funciona sin internet. Se llama desde Unity por medio de un plugin de Android (`Assets/Plugins/Android/LetrAROcr.androidlib`).
 - **Corrección del OCR.** `Core/Corrector.cs` compara cada palabra con una lista de 40 000 palabras del español y su frecuencia (`Resources/Lexico/palabras_es.txt`). Arregla letras que el OCR confunde por su forma (GRACLAS → GRACIAS, I/L/1, O/0), la Ñ que se pierde (SENOR → SEÑOR) y palabras pegadas (YLE → Y LE). Si la palabra ya existe o es un nombre que no conoce, la deja igual.
 - **Solo lo que importa.** `Core/Filtro.cs` quita el texto mucho más chico que el más grande de la foto (letras del fondo que no son el letrero al que se apunta) y el ruido que el OCR confunde con letras ("wwwe", "lalala", palabras inexistentes de las que ML Kit no está seguro). Los números se conservan: un número de ruta grande se lee aunque esté en una esquina.
@@ -131,7 +132,8 @@ Desde la línea de comandos (con la copia que tiene Android):
 
 - Cada cartilla muestra encima un modelo 3D low poly de [Poly Pizza](https://poly.pizza) (formato `.glb`) en `Assets/LetrAR/Resources/Modelos/`. Por ejemplo, PA muestra un pato y MA una mano.
 - Unity los importa con el paquete **glTFast** (`com.unity.cloud.gltfast`, ya está en `Packages/manifest.json`).
-- `ContenidoCartilla.Normalizar` centra cada modelo, lo apoya sobre la cartilla y lo escala para que su lado más grande mida el 70 % del ancho de la cartilla. Así todos se ven del mismo tamaño aunque vengan a escalas distintas.
+- `ContenidoCartilla.Normalizar` centra cada modelo y lo escala para que su lado más grande mida el 75 % del ancho de la cartilla. Así todos se ven del mismo tamaño aunque vengan a escalas distintas. Los animales y vehículos se giran para verse de lado, y lo que viene acostado (rueda, cuchara, dona) se levanta (`ContenidoCartilla.Giro`).
+- Las miniaturas del panel (`Resources/Miniaturas/<figura>.png`) se generan con **LetrAR → Miniaturas de las figuras**; **LetrAR → Foto del panel de la palabra** deja una foto de revisión en `Docs/capturas/panel_palabra.png`.
 - Autores y licencias (CC-BY 3.0 y CC0) en [`Docs/CREDITOS_MODELOS.md`](Docs/CREDITOS_MODELOS.md).
 - Menú **LetrAR → Foto de todas las cartillas con su modelo** genera `Docs/capturas/modelos_1..3.png` para revisar todos los modelos de un vistazo.
 - `Herramientas/generar_iconos.ps1` genera los íconos de la interfaz.
@@ -159,7 +161,7 @@ Manuales (en el teléfono):
 Assets/
   LetrAR/
     Scripts/Core/       Lógica sin Unity: Silabificador, Catalogo, Progreso
-    Scripts/Runtime/    AppLetrAR (pantallas), GestorCartillas, ContenidoCartilla,
+    Scripts/Runtime/    AppLetrAR (pantallas), GestorCartillas, ContenidoCartilla, PanelPalabra,
                         LeeTuMundo, JuegoSilabas, ArmarPalabra, Voz
     Scripts/Editor/     ConstructorEscena, Compilador, ImportadorTexturas, CapturasGuia
     Tests/EditMode/     Pruebas automáticas

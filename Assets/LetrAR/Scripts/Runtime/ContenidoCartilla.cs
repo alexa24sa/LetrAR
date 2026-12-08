@@ -10,8 +10,8 @@ namespace LetrAR
     /// </summary>
     public class ContenidoCartilla : MonoBehaviour
     {
-        Transform figura;
-        float fase;
+        Transform figura, texto;
+        float fase, ancho;
 
         /// <summary>
         /// Crea el contenido sobre un target.
@@ -24,14 +24,15 @@ namespace LetrAR
             raiz.transform.SetParent(padre, false);
             var comp = raiz.AddComponent<ContenidoCartilla>();
             comp.fase = Random.value * 6f;
+            comp.ancho = ancho;
 
             var prefab = Resources.Load<GameObject>($"Modelos/{c.Figura}");
             GameObject fig;
             if (prefab != null)
             {
-                fig = Normalizar(Instantiate(prefab), ancho * 0.7f);
+                fig = Normalizar(Instantiate(prefab), ancho * 0.75f, Giro(c.Figura));
                 fig.transform.SetParent(raiz.transform, false);
-                fig.transform.localPosition = new Vector3(0, ancho * 0.03f, 0);
+                fig.transform.localPosition = new Vector3(0, ancho * 0.4f, 0);
             }
             else
             {
@@ -41,9 +42,10 @@ namespace LetrAR
             }
             comp.figura = fig.transform;
 
-            var texto = CrearTexto(c.Silaba, raiz.transform, ancho * 0.25f, new Color(1f, 1f, 1f));
-            texto.transform.localPosition = new Vector3(0, ancho * 1.05f, 0);
+            var texto = CrearTexto(c.Silaba, raiz.transform, ancho * 0.2f, new Color(1f, 1f, 1f));
+            texto.transform.localPosition = new Vector3(0, ancho * 0.4f, -ancho * 0.5f);
             texto.gameObject.AddComponent<MirarCamara>();
+            comp.texto = texto.transform;
             return comp;
         }
 
@@ -77,7 +79,7 @@ namespace LetrAR
 
         /// <summary>
         /// Cada modelo viene de un autor distinto, con su propia escala y origen. Lo mete en un contenedor
-        /// que lo deja centrado, apoyado en la cartilla y con su lado más grande del tamaño indicado.
+        /// que lo deja centrado en su origen y con su lado más grande del tamaño indicado.
         /// También detiene sus animaciones (algunos animales traen varias y la primera no siempre es la buena).
         /// Entradas: instancia del modelo y tamaño en metros. Salida: contenedor.
         /// </summary>
@@ -88,18 +90,42 @@ namespace LetrAR
             if (Application.isPlaying) Destroy(o); else DestroyImmediate(o);
         }
 
-        static GameObject Normalizar(GameObject modelo, float tam)
+        /// <summary>
+        /// Giro extra para las figuras que de frente no se reconocen: animales y vehículos se ven mejor de lado,
+        /// y las cosas que vienen acostadas (rueda, cuchara, dona) se levantan hacia el celular.
+        /// Entrada: nombre de la figura. Salida: rotación a aplicar al modelo.
+        /// </summary>
+        static Quaternion Giro(string figura)
+        {
+            switch (figura)
+            {
+                case "bicicleta": case "barco": case "delfin": case "moto": case "tren": case "trompeta":
+                case "vaca": case "rinoceronte": case "hipopotamo": case "oso": case "koala": case "tigre":
+                case "gato": case "conejo": case "submarino":
+                    return Quaternion.Euler(0, 90, 0);
+                case "rueda": case "cuchara": case "llave":
+                    return Quaternion.Euler(90, 0, 0);
+                case "chocolate": case "dona": case "serpiente":
+                    return Quaternion.Euler(60, 0, 0);
+                case "nido": case "xilofono":
+                    return Quaternion.Euler(40, 0, 0);
+                default:
+                    return Quaternion.identity;
+            }
+        }
+
+        static GameObject Normalizar(GameObject modelo, float tam, Quaternion giro)
         {
             foreach (var a in modelo.GetComponentsInChildren<Animation>()) { a.playAutomatically = false; a.Stop(); }
             foreach (var a in modelo.GetComponentsInChildren<Animator>()) a.enabled = false;
             foreach (var col in modelo.GetComponentsInChildren<Collider>()) Quitar(col);
-            modelo.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+            modelo.transform.SetPositionAndRotation(Vector3.zero, giro);
             var renders = modelo.GetComponentsInChildren<Renderer>();
             var b = renders.Length > 0 ? renders[0].bounds : new Bounds(Vector3.zero, Vector3.one);
             foreach (var r in renders) b.Encapsulate(r.bounds);
             var contenedor = new GameObject("Modelo");
             modelo.transform.SetParent(contenedor.transform, false);
-            modelo.transform.localPosition = new Vector3(-b.center.x, -b.min.y, -b.center.z);
+            modelo.transform.localPosition = -b.center;
             float mayor = Mathf.Max(b.size.x, b.size.y, b.size.z);
             contenedor.transform.localScale = Vector3.one * (mayor > 0.0001f ? tam / mayor : 1f);
             return contenedor;
@@ -170,13 +196,20 @@ namespace LetrAR
             return go;
         }
 
-        void Update()
+        /// <summary>
+        /// Gira la figura para que se vea parada y de frente al celular (no acostada sobre la tarjeta),
+        /// con un balanceo suave; el texto de la sílaba queda debajo de la figura en la pantalla.
+        /// </summary>
+        void LateUpdate()
         {
-            if (figura == null) return;
+            var cam = Camera.main;
+            if (figura == null || cam == null) return;
             fase += Time.deltaTime;
-            figura.localRotation = Quaternion.Euler(0, fase * 40f, 0);
-            var p = figura.localPosition;
-            figura.localPosition = new Vector3(p.x, p.y + Mathf.Sin(fase * 2f) * 0.00008f, p.z);
+            var frente = Quaternion.LookRotation(-cam.transform.forward, cam.transform.up);
+            figura.rotation = frente * Quaternion.Euler(0, Mathf.Sin(fase * 1.3f) * 25f, 0);
+            var centro = transform.position + transform.up * (ancho * 0.4f + Mathf.Sin(fase * 2f) * ancho * 0.03f);
+            figura.position = centro;
+            if (texto != null) texto.position = centro - cam.transform.up * (ancho * 0.5f) - cam.transform.forward * (ancho * 0.1f);
         }
     }
 
