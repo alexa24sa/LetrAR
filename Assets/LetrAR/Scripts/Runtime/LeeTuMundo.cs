@@ -21,7 +21,7 @@ namespace LetrAR
     /// </summary>
     public class LeeTuMundo : MonoBehaviour
     {
-        [Serializable] class PalabraOcr { public string t; public int x, y, w, h; }
+        [Serializable] class PalabraOcr { public string t; public int x, y, w, h; public float c; }
         [Serializable] class RespuestaOcr { public PalabraOcr[] palabras; }
 
         [SerializeField] bool soloLeer;
@@ -182,8 +182,8 @@ namespace LetrAR
             ocupado = false;
             var resp = JsonUtility.FromJson<RespuestaOcr>(json);
             if (soloLeer) { LeerTodo(resp); return; }
-            var palabras = (resp?.palabras ?? Array.Empty<PalabraOcr>())
-                .SelectMany(p => Corregidor.Corregir(p.t).Select(w => new { p, limpia = SoloLetras(w) }))
+            var palabras = Elegidas(resp?.palabras)
+                .Select(e => new { e.p, limpia = SoloLetras(e.texto) })
                 .Where(p => p.limpia.Length >= 2)
                 .ToList();
             if (palabras.Count == 0) { SinTexto(); return; }
@@ -224,8 +224,8 @@ namespace LetrAR
         /// </summary>
         void LeerTodo(RespuestaOcr resp)
         {
-            var palabras = (resp?.palabras ?? Array.Empty<PalabraOcr>())
-                .SelectMany(p => Corregidor.Corregir(p.t).Select(w => new { p, limpia = LetrasYNumeros(w) }))
+            var palabras = Elegidas(resp?.palabras)
+                .Select(e => new { e.p, limpia = LetrasYNumeros(e.texto) })
                 .Where(x => x.limpia.Length > 0)
                 .ToList();
             if (palabras.Count == 0) { SinTexto(); return; }
@@ -338,6 +338,18 @@ namespace LetrAR
         static Corrector corrector;
         /// <summary>Corrige lo que el OCR confunde (I/L, Ñ/N, palabras pegadas) con la lista de palabras del español.</summary>
         static Corrector Corregidor => corrector ??= new Corrector(Resources.Load<TextAsset>("Lexico/palabras_es")?.text);
+
+        /// <summary>
+        /// Corrige el OCR y deja solo lo que importa (ver Filtro): quita el texto chiquito del fondo y el ruido
+        /// que no forma palabras. Cada resultado conserva su caja original para ordenar por renglones.
+        /// </summary>
+        static IEnumerable<(PalabraOcr p, string texto)> Elegidas(PalabraOcr[] palabras)
+        {
+            var lista = palabras ?? Array.Empty<PalabraOcr>();
+            var dets = lista.Select((p, i) => new Filtro.Detectada { Texto = p.t, X = p.x, Y = p.y, W = p.w, H = p.h, Confianza = p.c, Indice = i }).ToList();
+            foreach (var e in Filtro.Aplicar(dets, Corregidor))
+                yield return (lista[e.Origen.Indice], e.Texto);
+        }
 
         static string SoloLetras(string s)
         {

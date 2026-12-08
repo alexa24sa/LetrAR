@@ -52,6 +52,7 @@ La interfaz casi no usa texto: botones grandes con íconos y una voz en español
 - **Armado de palabras.** `GestorCartillas` ordena las cartillas visibles por su posición en la pantalla (de izquierda a derecha), junta sus sílabas y busca si forman una palabra del catálogo.
 - **Reconocimiento de texto (OCR).** Usa Google ML Kit Text Recognition, empaquetado dentro del APK, así que funciona sin internet. Se llama desde Unity por medio de un plugin de Android (`Assets/Plugins/Android/LetrAROcr.androidlib`).
 - **Corrección del OCR.** `Core/Corrector.cs` compara cada palabra con una lista de 40 000 palabras del español y su frecuencia (`Resources/Lexico/palabras_es.txt`). Arregla letras que el OCR confunde por su forma (GRACLAS → GRACIAS, I/L/1, O/0), la Ñ que se pierde (SENOR → SEÑOR) y palabras pegadas (YLE → Y LE). Si la palabra ya existe o es un nombre que no conoce, la deja igual.
+- **Solo lo que importa.** `Core/Filtro.cs` quita el texto mucho más chico que el más grande de la foto (letras del fondo que no son el letrero al que se apunta) y el ruido que el OCR confunde con letras ("wwwe", "lalala", palabras inexistentes de las que ML Kit no está seguro). Los números se conservan: un número de ruta grande se lee aunque esté en una esquina.
 - **Modo lector.** Usa el mismo reconocimiento de texto, pero conserva letras **y números**, ordena las palabras en orden de lectura (renglón por renglón, de izquierda a derecha) y las lee todas en voz alta, sin dividirlas en sílabas.
 - **Separación en sílabas.** `Silabificador` aplica las reglas del español: grupos consonánticos inseparables (pr, bl, tr…), dígrafos (ch, ll, rr), diptongos y hiatos. Tiene 42 pruebas automáticas.
 - **Voz.** Usa el Text-to-Speech de Android en español de México.
@@ -137,7 +138,7 @@ Desde la línea de comandos (con la copia que tiene Android):
 
 ## Pruebas
 
-Automáticas (Test Runner, EditMode): silabificador, catálogo, progreso, acomodo de palabras y corrector del OCR. En Unity: **Window → General → Test Runner → EditMode → Run All**. O desde la línea de comandos:
+Automáticas (Test Runner, EditMode): silabificador, catálogo, progreso, acomodo de palabras, corrector y filtro del OCR. En Unity: **Window → General → Test Runner → EditMode → Run All**. O desde la línea de comandos:
 
 ```powershell
 & "C:\Unity_LetrAR\6000.6.0f1\Editor\Unity.exe" -batchmode -projectPath C:\LetrAR -runTests -testPlatform EditMode -testResults C:\LetrAR\Logs\pruebas.xml
@@ -179,7 +180,7 @@ GUIA_PRESENTACION.md    Guía para la exposición
 | Módulo 2: Lee tu mundo (OCR sin internet; sin AR usa la cámara normal) | Hecho, falta probar en teléfono |
 | Módulo 3: escucha y toca la sílaba + arma la palabra arrastrando | Hecho, falta probar en teléfono |
 | Modo lector (lee letreros con números, para la calle) | Hecho, falta probar en teléfono |
-| Silabificador del español + pruebas | Hecho (51 pruebas pasan en total) |
+| Silabificador del español + pruebas | Hecho (57 pruebas pasan en total) |
 | Progreso (sílabas, palabras, insignias) guardado en el teléfono | Hecho |
 | APK de Android (68 MB, ARM64) | Compilado (no se sube al repositorio) |
 | Trazar la letra con el dedo | Pendiente |

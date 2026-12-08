@@ -29,11 +29,11 @@ public class OcrLetrAR {
             return;
         }
         reconocedor.process(InputImage.fromBitmap(bmp, 0))
-                .addOnSuccessListener(texto -> resultado.alReconocer(aJson(texto)))
+                .addOnSuccessListener(texto -> resultado.alReconocer(aJson(texto, bmp.getWidth(), bmp.getHeight())))
                 .addOnFailureListener(e -> resultado.alFallar(String.valueOf(e.getMessage())));
     }
 
-    private static String aJson(Text texto) {
+    private static String aJson(Text texto, int ancho, int alto) {
         JSONArray palabras = new JSONArray();
         try {
             for (Text.TextBlock bloque : texto.getTextBlocks())
@@ -47,9 +47,11 @@ public class OcrLetrAR {
                         o.put("y", r.top);
                         o.put("w", r.width());
                         o.put("h", r.height());
+                        // Qué tan seguro está ML Kit de la palabra (0 a 1); sirve para descartar basura.
+                        o.put("c", (double) el.getConfidence());
                         palabras.put(o);
                     }
-            return new JSONObject().put("palabras", palabras).toString();
+            return new JSONObject().put("palabras", palabras).put("ancho", ancho).put("alto", alto).toString();
         } catch (Exception e) {
             return "{\"palabras\":[]}";
         }

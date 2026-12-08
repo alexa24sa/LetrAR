@@ -19,7 +19,7 @@ namespace LetrAR.Core
         /// <summary>Cuántas veces más común debe ser otra forma para reemplazar una palabra que sí existe.</summary>
         const double VentajaExacta = 50;
         /// <summary>Frecuencia mínima para aceptar una corrección o una parte de una palabra pegada.</summary>
-        const long MinimoCorreccion = 50, MinimoParte = 1000;
+        const long MinimoCorreccion = 50, MinimoParte = 5000;
 
         static readonly Dictionary<char, string> Confusiones = new Dictionary<char, string>
         {
@@ -59,6 +59,9 @@ namespace LetrAR.Core
         }
 
         long Frecuencia(string w) => frecuencia.TryGetValue(w, out long f) ? f : 0;
+
+        /// <summary>¿La palabra (en cualquier mayúscula/minúscula) está en la lista del español?</summary>
+        public bool Conoce(string w) => Frecuencia((w ?? "").ToLowerInvariant()) > 0;
 
         /// <summary>
         /// Corrige una palabra del OCR. Regresa una o dos palabras en minúsculas (dos si venían pegadas).
